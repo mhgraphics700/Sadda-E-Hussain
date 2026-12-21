@@ -1,0 +1,9 @@
+Surah Yaseen ka Urdu tarjuma badalne ka tareeqa
+
+1) app/src/main/assets/yaseen-urdu.js kholen.
+2) `translator` mein tarjuma nigar ka naam likhen.
+3) `ayahs` array mein 83 strings hain; index 0 ayat 1 hai, index 82 ayat 83.
+4) Har array entry mein poori ayat ka tarjuma rakhen; Arabic ayat `yaseen.js` se aati hai.
+5) Tabdeeli ke baad project rebuild karein.
+
+Note: Sirf woh tarjuma istemal karein jiski ijazat/licence aap ke paas ho.
