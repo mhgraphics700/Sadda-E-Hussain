@@ -1841,7 +1841,7 @@ if(document.readyState!=='loading')scan();else document.addEventListener('DOMCon
       saveSettings();
     }
 
-    setTimeout(()=>document.getElementById('splash').classList.add('hide'),1100);
+    setTimeout(()=>document.getElementById('splash').classList.add('hide'),450);
     document.getElementById('cnt').textContent=IMGS.length;
     document.getElementById('aboutCount').textContent=IMGS.length;
 
@@ -3393,5 +3393,12 @@ window.appBack=function(){
   return false;
 };
 </script>
+<style id="speed-fix">
+/* رفتار: مسلسل اینیمیشن اور بلر بند، نظر سے باہر کارڈ بعد میں بنیں */
+.strk,.strk *,.bulb,.bulb *,.nav-title.shimmer,.shimmer.nav-title,.tile{animation:none!important}
+.drips i::before,.drips i::after{animation-delay:-1.5s!important;animation-play-state:paused!important}
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.tile{content-visibility:auto;contain-intrinsic-size:auto 90px}
+</style>
 </body>
 </html>
