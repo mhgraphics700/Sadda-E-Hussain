@@ -862,6 +862,7 @@ html:not([data-theme="light"]) #textNohaScreen .tn-body{background:radial-gradie
 .rd-ar{font-family:'UthmanTaha','Noto Naskh Arabic',serif;font-size:calc(var(--rd,20px) + 2px);line-height:2.3;direction:rtl}
 .rd-ur{font-family:'Noto Nastaliq Urdu',serif;font-size:calc(var(--rd,20px) - 4px);line-height:2.4;color:#e7c777;direction:rtl;margin:2px 0 12px;padding-bottom:8px;border-bottom:1px dotted rgba(212,168,75,.3)}
 .rd-blk{margin-bottom:12px}
+.rd-line-pair{margin-bottom:14px;padding-bottom:2px}
 /* ہیڈر کے بٹن لوگو کے دونوں طرف */
 .hd-row{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;direction:ltr}
 .hd-side{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0;align-items:center}
@@ -1094,6 +1095,8 @@ let tm;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,60)}).obser
 if(document.readyState!=='loading')scan();else document.addEventListener('DOMContentLoaded',scan);
 })();
 </script>
+<style>#ovRead .rd-head-row{padding-right:44px!important}#ovRead .ov-frame{padding-bottom:84px!important}.rd-ar,.rd-ur{text-wrap:balance}</style>
+<style>.ov-x{right:22px!important}</style>
 </head>
 <body>
 
@@ -2692,7 +2695,7 @@ if(document.readyState!=='loading')scan();else document.addEventListener('DOMCon
       const syncTranslationButton=()=>{
         if(!translationButton)return;
         const available=!!(activeRead&&String(activeRead.tr||'').trim());
-        translationButton.hidden=!!(activeRead&&activeRead.imam);
+        translationButton.hidden=!!(activeRead&&activeRead.imam)||!available;
         translationButton.classList.toggle('on',translationOn);
         translationButton.setAttribute('aria-pressed',translationOn?'true':'false');
         translationButton.innerHTML=(translationOn?'ترجمہ چھپائیں ':'ترجمہ دکھائیں ')+'<i></i>';
@@ -2900,23 +2903,77 @@ if(document.readyState!=='loading')scan();else document.addEventListener('DOMCon
       drawTracker();
     })();
 
-    /* ── عربی متن اور ترجمہ کی ترتیب ── */
-    function arLines(p){
-      const parts=p.split(/(?<=[،.:؟])\s+/),out=[];let cur='';
-      for(const x of parts){ if(cur&&(cur+' '+x).length>110){out.push(cur);cur=x}else cur=(cur?cur+' ':'')+x }
-      if(cur)out.push(cur);return out;
+    /* ── عربی حصے کے فوراً نیچے اسی حصے کا اردو ترجمہ ── */
+    function duaParagraphs(value){
+      return String(value||'').replace(/\r/g,'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+    }
+    function duaArabicUnits(value,maxChars=112){
+      const text=String(value||'').replace(/\r/g,' ').replace(/\n+/g,' ');
+      const phrases=text.split(/(?<=[،؛۔؟])\s+/).map(x=>x.trim()).filter(Boolean);
+      const out=[];
+      phrases.forEach(phrase=>{
+        const words=phrase.split(/\s+/);let current='';
+        words.forEach(word=>{
+          if(!word)return;
+          if(current&&(current+' '+word).length>maxChars){out.push(current);current=word}
+          else current=(current?current+' ':'')+word;
+        });
+        if(current)out.push(current);
+      });
+      return out;
+    }
+    function duaWeightedGroups(items,targets){
+      const groups=[];let index=0;
+      const weight=x=>Math.max(1,String(x||'').length);
+      const sourceTotal=items.reduce((n,x)=>n+weight(x),0);
+      const targetTotal=targets.reduce((n,x)=>n+weight(x),0);
+      for(let i=0;i<targets.length;i++){
+        const groupsLeft=targets.length-i;const goal=sourceTotal*weight(targets[i])/targetTotal;
+        let group=[],groupWeight=0;
+        while(index<items.length-(groupsLeft-1)){
+          const item=items[index],w=weight(item);
+          if(group.length&&Math.abs(groupWeight-goal)<=Math.abs(groupWeight+w-goal))break;
+          group.push(item);groupWeight+=w;index++;
+          if(groupWeight>=goal)break;
+        }
+        if(!group.length&&index<items.length){const item=items[index++];group.push(item)}
+        groups.push(group.join(' '));
+      }
+      return groups;
     }
     function renderRead(d){
       const box=document.getElementById('rdText');box.textContent='';box.classList.toggle('rd-translation-hidden',window.rdTranslationEnabled===false);
       if(d.imam){String(d.text||'').split(/\n\s*\n/).forEach(t=>{const e=document.createElement('div');e.className='rd-mj';e.textContent=t;box.append(e)});if(d.detail){const h=document.createElement('h3');h.className='rd-mj-head';h.textContent='مزید وضاحت';box.append(h);const e=document.createElement('div');e.className='rd-mj';e.textContent=d.detail;box.append(e)}if(d.source){const sh=document.createElement('h3');sh.className='rd-mj-head';sh.textContent='ماخذ / حوالہ';box.append(sh);const se=document.createElement('div');se.className='rd-ur';se.textContent=d.source;box.append(se)}const note=document.createElement('div');note.className='rd-ur';note.textContent='تحقیقی نوٹ: تاریخی و روائی حکایات کی اسناد اور درجہ بندی میں اہلِ علم کے درمیان گفتگو ہو سکتی ہے؛ اس واقعے کو فقہی دلیل یا قطعی عقیدہ سمجھنے سے پہلے اصل ماخذ کی تحقیق کریں۔';box.append(note);return}
-      const A=String(d.text||'').split(/\n\s*\n/).filter(x=>x.trim()),U=String(d.tr||'').split(/\n\s*\n/).filter(x=>x.trim());
+      const A=duaParagraphs(d.text),U=duaParagraphs(d.tr);
       const mk=(c,t)=>{const e=document.createElement('div');e.className=c;e.textContent=t;return e};
-      const paired=U.length===A.length&&U.length>0;
-      A.forEach((p,i)=>{const blk=document.createElement('div');blk.className='rd-blk';
-        p.split('\n').forEach(l=>arLines(l).forEach(x=>blk.append(mk('rd-ar',x))));
-        if(paired){const tr=mk('rd-ur rd-translation',U[i]);blk.append(tr)}box.append(blk)});
-      if(U.length&&!paired){box.append(mk('rd-ur rd-translation','— ترجمہ —'));U.forEach(u=>box.append(mk('rd-ur rd-translation',u)))}
+      let arabicGroups=[];
+      if(A.length&&U.length&&A.length===U.length){
+        /* Most entries already carry matching Arabic/Urdu sections. */
+        arabicGroups=A.slice();
+      }else if(A.length&&U.length&&A.length>U.length){
+        /* Merge adjacent Arabic sections where the Urdu source combines them. */
+        arabicGroups=duaWeightedGroups(A,U);
+      }else if(A.length&&U.length){
+        /* A few long duas are stored as one Arabic paragraph but several Urdu
+           paragraphs. Split Arabic at its phrase boundaries, then pair in order. */
+        const units=A.flatMap(x=>duaArabicUnits(x));
+        if(units.length>=U.length)arabicGroups=duaWeightedGroups(units,U);
+        else arabicGroups=duaWeightedGroups(A,U);
+      }
+      if(U.length&&d.trKind==='مکمل مفہومی ترجمہ')box.append(mk('rd-mj-head','عربی متن اور اس کے نیچے متعلقہ آسان اردو مفہومی ترجمہ'));
+      else if(U.length&&d.trKind==='مفہومی')box.append(mk('rd-mj-head','عربی متن اور اس کے نیچے متعلقہ آسان اردو مفہوم'));
+      if(arabicGroups.length&&U.length){
+        const count=Math.min(arabicGroups.length,U.length);
+        for(let i=0;i<count;i++){
+          const pair=document.createElement('div');pair.className='rd-blk rd-line-pair';
+          pair.append(mk('rd-ar',arabicGroups[i]));
+          pair.append(mk('rd-ur rd-translation',U[i]));
+          box.append(pair);
+        }
+      }
       if(!U.length&&d.text&&window.rdTranslationEnabled!==false){box.append(mk('rd-translation-missing','اس دعا یا زیارت کا اردو ترجمہ اس ورژن کے آف لائن مواد میں ابھی شامل نہیں۔ اصل عربی متن محفوظ رکھا گیا ہے؛ غیر مصدقہ ترجمہ خود سے شامل نہیں کیا گیا۔'))}
+      if(U.length&&!arabicGroups.length){box.append(mk('rd-translation-missing','اس دعا یا زیارت کے عربی اور اردو حصوں کو اس ورژن میں الگ الگ دکھایا گیا ہے؛ اصل متن محفوظ ہے۔'));A.forEach(x=>box.append(mk('rd-ar',x)));U.forEach(x=>box.append(mk('rd-ur rd-translation',x)))}
+      if(U.length&&d.trNote)box.append(mk('rd-translation-note',d.trNote));
       if(d.roman){box.append(mk('rd-mj-head','رومن اردو'));String(d.roman).split(/\n\s*\n/).filter(Boolean).forEach(x=>box.append(mk('rd-ur',x)))}
       if(d.fazilat){box.append(mk('rd-mj-head','فضیلت اور اہمیت'));box.append(mk('rd-ur',d.fazilat))}
       if(d.time){box.append(mk('rd-mj-head','مستحب وقت / موقع'));box.append(mk('rd-ur',d.time))}
@@ -3046,6 +3103,7 @@ html:not([data-theme="light"]) header:before{content:"";position:absolute;inset:
 #rdTranslationToggle i{width:20px!important;height:12px!important}
 .rd-tools{display:none!important}
 #rdText.rd-translation-hidden .rd-translation{display:none!important}
+.rd-translation-note{margin:10px 0;padding:8px 10px;border-right:3px solid var(--gold);border-radius:8px;background:var(--goldBg);color:var(--muted);font:12px/2 'Noto Nastaliq Urdu',serif;text-align:right;direction:rtl}
 .rd-translation-missing{margin:12px 0;padding:10px 12px;border:1px solid var(--goldBd);border-right:3px solid var(--gold);border-radius:10px;background:var(--goldBg);color:var(--muted);font:13px/2 'Noto Nastaliq Urdu',serif;text-align:right;direction:rtl}
 .rd-translation{display:block}
 /* Same slim font-size control in the text-noha reader. */
@@ -3143,6 +3201,82 @@ html[data-theme="light"] .hd-side button svg{color:#936a2c!important;stroke:#936
 (function(){const y=document.getElementById('kisaContentYaseen'),b=document.getElementById('kisaFontBar');
 if(!y||!b)return;const f=()=>{b.hidden=getComputedStyle(y).display!=='none'};
 new MutationObserver(f).observe(y,{attributes:true,attributeFilter:['style','class']});f();})();
+</script>
+<!-- ایک ہی فونٹ کنٹرول: A−  |  اوپر جائیں  |  A+ (تمام ریڈرز میں ایک جگہ) -->
+<style id="font-dock-style">
+html body .yaseen-size-mini.yaseen-size-mini{display:none!important}
+#fontDock{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:2600;display:flex;direction:ltr;height:44px;border:1px solid #dcb45c;border-radius:999px;background:#30060d;overflow:hidden;opacity:.4;box-shadow:0 6px 20px rgba(0,0,0,.6)}
+#fontDock[hidden]{display:none}
+#fontDock button{width:48px;height:42px;padding:0;margin:0;border:0;background:transparent;color:#f0c96a;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+#fontDock button+button{border-left:1px solid rgba(220,180,92,.45)}
+#fontDock button:active{background:rgba(232,189,99,.3)}
+#fontDock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<div id="fontDock" hidden>
+  <button type="button" data-a="down" aria-label="فونٹ چھوٹا کریں"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button type="button" data-a="top" aria-label="سب سے اوپر جائیں"><svg viewBox="0 0 24 24"><path d="M6 5h12M12 20V10M7 14l5-5 5 5"/></svg></button>
+  <button type="button" data-a="up" aria-label="فونٹ بڑا کریں"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+</div>
+<script id="font-dock-script">
+(function(){
+  const $=id=>document.getElementById(id), dock=$('fontDock');
+  const has=(id,c)=>{const e=$(id);return !!e&&e.classList.contains(c)};
+  const shown=id=>{const e=$(id);return !!e&&!e.hidden};
+  function active(){
+    if(shown('ayPop')||has('menuDrawer','open')) return null;
+    if(shown('ovRead')) return {root:$('ovRead'),down:$('rdMinus'),up:$('rdPlus')};
+    if(has('textNohaScreen','open')){
+      const b=document.querySelectorAll('#textNohaScreen .tn-reader-tools button');
+      return {root:$('textNohaScreen'),down:b[0],up:b[b.length-1]};
+    }
+    if(has('kisaScreen','open')){
+      const p=has('kisaScreen','yaseen-tab')?'yaseenFont':'kisaFont';
+      return {root:$('kisaScreen'),down:$(p+'Down'),up:$(p+'Up')};
+    }
+    return null;
+  }
+  function sync(){const h=!active(); if(dock.hidden!==h) dock.hidden=h;}
+  dock.addEventListener('click',function(e){
+    const btn=e.target.closest('button'), t=active(); if(!btn||!t) return;
+    const a=btn.dataset.a;
+    if(a==='top'){
+      [t.root,...t.root.querySelectorAll('*')].forEach(el=>{if(el.scrollTop>0) el.scrollTo({top:0,behavior:'smooth'});});
+    } else if(t[a]) t[a].click();
+  });
+  const mo=new MutationObserver(sync);
+  ['ayPop','menuDrawer','ovRead','textNohaScreen','kisaScreen'].forEach(id=>{const e=$(id); if(e) mo.observe(e,{attributes:true,attributeFilter:['class','hidden']});});
+  sync();
+})();
+</script>
+<style id="layout-fix">
+/* ترجمہ بٹن صرف وہاں جہاں عربی کے ساتھ ترجمہ ہو */
+html body #rdTranslationToggle[hidden]{display:none!important}
+/* بند کرنے کے بٹن کی اپنی اوپر والی پٹی، متن اس کے نیچے سے شروع ہو */
+html body .ov,html body #ibadahHub{top:calc(60px + env(safe-area-inset-top,0px))!important}
+html body .ov::before,html body #ibadahHub::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(60px + env(safe-area-inset-top,0px));background:#1b0507;z-index:55}
+html body .ov::before{z-index:965}
+html[data-theme="light"] body .ov::before,html[data-theme="light"] body #ibadahHub::before{background:var(--bg)}
+html body .ov .ov-frame{margin-top:4px;padding-top:28px!important;min-height:calc(100% - 18px)}
+html body #ibadahHub{padding-top:4px!important}
+html body #ibadahHub .hub-wrap{padding-top:16px!important}
+</style>
+<script id="android-back">
+/* موبائل کا بیک: کھلی ہوئی سکرین بند کرو؛ کچھ کھلا نہ ہو تو false */
+window.appBack=function(){
+  const $=id=>document.getElementById(id), has=(id,c)=>!!$(id)&&$(id).classList.contains(c), tap=e=>{if(e)e.click();return true};
+  if($('adminSheet')) return false;
+  if(has('viewer','open')) return tap($('vBackBtn'));
+  if(has('ibadahHub','open')) return tap($('hubView')&&!$('hubView').hidden?$('hubViewBack'):$('hubClose'));
+  if(has('menuDrawer','open')) return tap($('menuCloseBtn'));
+  if($('ayPop')&&!$('ayPop').hidden){$('ayPop').hidden=true;return true}
+  if($('tasb')&&!$('tasb').hidden) return tap($('tbClose'));
+  if($('ovRead')&&!$('ovRead').hidden){$('ovRead').hidden=true;return true}
+  const ov=[...document.querySelectorAll('.ov')].filter(e=>!e.hidden).pop();
+  if(ov){ov.hidden=true;return true}
+  if(has('textNohaScreen','open')) return tap($('tnBackBtn'));
+  if(has('kisaScreen','open')) return tap($('kisaBackBtn'));
+  return false;
+};
 </script>
 </body>
 </html>
