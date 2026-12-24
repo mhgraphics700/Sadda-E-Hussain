@@ -961,11 +961,139 @@ html:not([data-theme="light"]) #kisaScreen .kisa-body{background:radial-gradient
 #kisaScreen.locked .kisa-head button:not(#kisaLockBtn){opacity:.25;pointer-events:none}
 #kisaLockBtn.on{background:rgba(212,168,75,.2)}
 </style>
+<script src="hijri.js"></script>
 <style id="header-gap-fix">
-.hd-row .hd-side{width:min(100%,118px)!important;max-width:118px!important}
 .nav-logo{display:none!important}
 .nav-title{padding-top:2px!important;padding-bottom:4px!important;margin:0!important}
 </style>
+<style id="pro-layout">
+/* header: logo centre, three equal buttons on each side */
+.hd-row .hd-side{width:min(100%,98px)!important;max-width:98px!important;gap:6px!important}
+header .hd-row .hd-side>button,header .hd-row #hijriChip{width:100%!important;height:34px!important;min-height:34px!important;max-height:34px!important;padding:2px 6px!important;margin:0!important;box-sizing:border-box!important;border-radius:16px 4px 16px 4px!important;font-size:10px!important;line-height:1.5!important;white-space:nowrap;overflow:hidden;transform:none!important;border:1px solid rgba(220,180,92,.75)!important}
+.hd-row .hd-side>button::before,.hd-row .hd-side>button::after{display:none!important}
+header .hd-row .hd-side>button svg{width:13px!important;height:13px!important}
+#hijriChip small,#hijriChip span+span{font-size:8px!important}
+/* compact header */
+header .nav-bar{padding-top:8px!important;padding-bottom:0!important;row-gap:0!important;gap:0!important;min-height:0!important}
+header .hd-row{margin-bottom:0!important}
+header .nav-bar .nav-title{font-size:15px!important;line-height:1.55!important;padding:0!important;margin:0!important}
+header .srch{padding-top:2px!important;padding-bottom:8px!important;margin-top:0!important}
+header .srch>button,header .srch .srch-input-wrap,header .srch input{height:36px!important;min-height:36px!important;max-height:36px!important}
+header .srch>button:not(.kisa-text-btn){width:36px!important;min-width:36px!important}
+header .srch button,header .srch input{font-size:12px!important}
+/* one close/back button style everywhere */
+.menu-close,.hub-close:not(#ibadahReset),.kisa-back,.vback,#tbClose,#tnBackBtn{width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:12px!important;border:1px solid rgba(220,180,92,.65)!important;background:rgba(80,9,22,.85)!important;color:#f0c96a!important}
+/* compact settings */
+#menuDrawer .menu-head{padding:14px 16px 8px!important}
+#menuDrawer .menu-head-title{font-size:19px!important;letter-spacing:.5px}
+#menuDrawer .menu-body{padding:6px 12px 24px!important}
+#menuDrawer .menu-divider{display:none!important}
+#menuDrawer .menu-section-title{font-size:10px!important;letter-spacing:1.6px;color:#dcb45c!important;padding:0 4px!important;margin:12px 0 5px!important}
+#menuDrawer .menu-item{margin:0 0 5px!important;padding:8px 12px!important;min-height:0!important;border-radius:14px!important;border:1px solid rgba(220,180,92,.2)!important;background:rgba(255,255,255,.035)!important}
+#menuDrawer .menu-item-label{font-size:13px!important;gap:8px!important}
+#menuDrawer .menu-item-label svg{width:16px!important;height:16px!important}
+#menuDrawer .menu-item-sub{font-size:10.5px!important;padding:0 6px 3px!important;opacity:.75}
+#menuDrawer .menu-item button:not(.menu-close){min-height:28px!important}
+#openAdminItem{border-color:rgba(220,180,92,.65)!important;cursor:pointer}
+/* admin lives inside the app */
+#adminSheet{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;background:#120306}
+#adminSheet .top{flex-direction:row-reverse;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:linear-gradient(180deg,#800f1e,#3b0710);border-bottom:1.5px solid #dcb45c;color:#f0c96a;font-weight:700}
+#adminSheet .top button{width:36px;height:36px;border-radius:12px;border:1px solid #dcb45c;background:#500916;color:#f0c96a;font-size:18px}
+#adminSheet iframe{flex:1;border:0;width:100%}
+</style>
+<script>
+function openAdmin(){
+  if(document.getElementById('adminSheet'))return;
+  const d=document.createElement('div');d.id='adminSheet';
+  d.innerHTML='<div class="top"><span>Admin Panel</span><button aria-label="بند کریں">✕</button></div><iframe title="Admin" src="admin.html"></iframe>';
+  d.querySelector('button').onclick=()=>history.back();
+  history.pushState({admin:1},'');document.body.appendChild(d);
+}
+addEventListener('popstate',()=>{const d=document.getElementById('adminSheet');if(d)d.remove()});
+</script>
+<style id="close-unify">
+.hd-row .hd-logo{transform:scale(1.2);transform-origin:center}
+header .nav-bar .nav-title{margin-top:6px!important}
+header .srch input{padding-right:34px!important;padding-left:8px!important;font-size:11px!important}
+header .srch input::placeholder{font-size:11px!important}
+#ibadahReset{width:auto!important;height:auto!important;min-width:0!important;padding:9px 16px!important;border-radius:14px!important;font-size:13px!important;display:inline-block!important}
+#ibadahReset::before{content:none!important}
+.ov-x,#tbClose{left:auto!important;right:12px!important;width:36px!important;height:36px!important;top:calc(15px + env(safe-area-inset-top,0px))!important;border-radius:12px!important;background:rgba(80,9,22,.92)!important;border:1px solid rgba(220,180,92,.65)!important;color:#f0c96a!important;font-size:16px!important;padding:0!important}
+#hubClose,#hubViewBack{position:fixed!important;top:calc(15px + env(safe-area-inset-top,0px))!important;right:12px!important;left:auto!important;z-index:60;font-size:0!important}
+#hubClose::before,#hubViewBack::before{content:"✕";font-size:16px;line-height:1}
+.hub-wrap{padding-top:58px!important}
+</style>
+<style id="font-pill">
+.yaseen-size-mini{display:inline-flex!important;direction:ltr!important;align-items:stretch!important;height:32px!important;padding:0!important;gap:0!important;border:1px solid rgba(220,180,92,.6)!important;border-radius:12px!important;background:rgba(80,9,22,.6)!important;overflow:hidden;flex:none!important;margin:0!important}
+.yaseen-size-mini>*{min-width:38px!important;height:30px!important;padding:0 8px!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#f7e7c4!important;font:700 13px/30px system-ui,sans-serif!important;display:flex!important;align-items:center;justify-content:center}
+.yaseen-size-mini>:nth-child(2){min-width:52px!important;color:#f0c96a!important;font-size:12px!important;border-left:1px solid rgba(220,180,92,.35)!important;border-right:1px solid rgba(220,180,92,.35)!important}
+.yaseen-size-mini>*:active{background:rgba(232,189,99,.22)!important}
+.tn-reader-tools,.kisa-fontbar{display:flex!important;justify-content:flex-start!important;align-items:center!important;direction:ltr!important;padding:8px 14px 4px!important;background:transparent!important}
+.rd-head-row{flex-direction:column!important;align-items:stretch!important;gap:6px!important}
+.rd-meta-actions{flex-direction:row-reverse!important;justify-content:space-between!important;width:100%!important}
+.yaseen-mini-toggle{height:32px!important;padding:0 12px!important;border-radius:12px!important;border:1px solid rgba(220,180,92,.6)!important;background:rgba(80,9,22,.6)!important;color:#f0c96a!important;font-size:12px!important}
+/* font size control = two svg icons only */
+.yaseen-size-mini>*{font-size:0!important}
+.yaseen-size-mini>:nth-child(2):not(:last-child){display:none!important}
+.yaseen-size-mini>:first-child{min-width:42px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h14' stroke='%23f0c96a' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/18px no-repeat!important}
+.yaseen-size-mini>:last-child{min-width:42px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h14M12 5v14' stroke='%23f0c96a' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/18px no-repeat!important;border-left:1px solid rgba(220,180,92,.4)!important}
+.yaseen-size-mini>*:active{filter:brightness(1.5)}
+.tn-reader-tools,.kisa-fontbar{padding:4px 14px 2px!important}
+#kisaFontBar[hidden]{display:none!important}
+.hd-logo::before,.hd-logo::after{content:none!important;display:none!important}
+/* font size control: ONE floating spot, stays visible while content scrolls behind */
+.tn-reader-tools,.kisa-fontbar{height:0!important;min-height:0!important;padding:0!important;margin:0!important;overflow:visible!important;border:0!important}
+.yaseen-size-mini{position:fixed!important;left:14px!important;bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;z-index:2600!important;background:rgba(48,6,13,.92)!important;box-shadow:0 6px 20px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.4)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);height:40px!important}
+.yaseen-size-mini>*{height:38px!important;min-width:46px!important}
+.yaseen-meta-side{justify-content:flex-end!important}
+html body .yaseen-size-mini.yaseen-size-mini{height:40px!important;min-height:40px!important;max-height:none!important;width:auto!important}
+html body .yaseen-size-mini.yaseen-size-mini>*{height:38px!important;min-height:38px!important;line-height:38px!important}
+.rd-meta-actions{justify-content:flex-end!important}
+.yaseen-reader-meta{flex-wrap:wrap!important;gap:6px!important}
+.yaseen-meta-text{flex:1 0 100%!important;text-align:center}
+.yaseen-meta-side{display:flex!important;flex-direction:row-reverse!important;justify-content:space-between!important;align-items:center!important;width:100%!important;gap:8px!important}
+</style>
+<style id="uni-ui">
+/* shared popup look */
+dialog{background:linear-gradient(155deg,#5a0b16,#1a0407 72%)!important;color:#f7e7c4!important;border:1px solid rgba(220,180,92,.7)!important;border-radius:26px 26px 14px 14px!important;box-shadow:0 0 34px rgba(150,15,30,.55),0 20px 50px rgba(0,0,0,.7)!important;padding:18px 16px!important;max-width:min(94vw,520px)}
+dialog::backdrop{background:rgba(6,1,2,.74);backdrop-filter:blur(3px)}
+dialog h3{color:#f0c96a;text-align:center;margin:0 0 10px}
+/* dropdowns */
+.dd{position:relative;display:block;width:100%}
+.dd select{display:none!important}
+.dd-btn{width:100%;display:flex!important;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:8px 14px!important;border-radius:14px!important;text-align:start;font:inherit;font-size:14px;background:rgba(10,2,4,.78)!important;border:1px solid rgba(220,180,92,.55)!important;color:#f7e7c4!important}
+.dd-btn::after{content:"";width:7px;height:7px;border-right:2px solid #e8bd63;border-bottom:2px solid #e8bd63;transform:rotate(45deg);margin-top:-4px;flex:none}
+.dd.open .dd-btn{border-color:#e8bd63!important}
+.dd.open .dd-btn::after{transform:rotate(-135deg);margin-top:4px}
+.dd-list{position:absolute;z-index:100050;left:0;right:0;top:calc(100% + 6px);max-height:min(44vh,270px);overflow:auto;padding:5px;border-radius:16px;background:#1a0508;border:1px solid rgba(220,180,92,.75);box-shadow:0 16px 36px rgba(0,0,0,.8)}
+.dd-list[hidden]{display:none!important}
+.dd-opt{display:block!important;width:100%;text-align:start;padding:9px 12px!important;margin:0!important;border:0!important;border-radius:11px!important;background:transparent!important;color:#f7e7c4!important;font:inherit;font-size:14px}
+.dd-opt.on{background:rgba(232,189,99,.2)!important;color:#f0c96a!important}
+</style>
+<script id="uni-js">
+(function(){
+function build(sel){
+  if(sel.dataset.dd||sel.multiple)return;sel.dataset.dd=1;
+  const w=document.createElement('div');w.className='dd';
+  const cw=sel.style.width;if(cw&&cw!=='100%'){w.style.width=cw==='auto'?'auto':cw;w.style.display=cw==='auto'?'inline-block':'block';if(cw==='auto')w.style.minWidth='150px'}
+  sel.parentNode.insertBefore(w,sel);w.appendChild(sel);
+  const b=document.createElement('button');b.type='button';b.className='dd-btn';const t=document.createElement('span');b.appendChild(t);
+  const l=document.createElement('div');l.className='dd-list';l.hidden=true;w.append(b,l);
+  l.dir=getComputedStyle(sel).direction;
+  let sig='';
+  const sync=()=>{const o=sel.options[sel.selectedIndex];t.textContent=o?o.textContent:'';b.disabled=sel.disabled;
+    const s=sel.options.length+'|'+[...sel.options].map(x=>x.textContent).join('~');if(s!==sig){sig=s;l.innerHTML='';[...sel.options].forEach((op,i)=>{const e=document.createElement('button');e.type='button';e.className='dd-opt';e.textContent=op.textContent;e.dataset.i=i;l.appendChild(e)})}
+    [...l.children].forEach((e,i)=>e.classList.toggle('on',i===sel.selectedIndex))};
+  sync();setInterval(sync,500);
+  b.onclick=ev=>{ev.stopPropagation();const open=l.hidden;document.querySelectorAll('.dd.open').forEach(d=>{d.classList.remove('open');d.querySelector('.dd-list').hidden=true});if(open){sync();l.hidden=false;w.classList.add('open')}};
+  l.onclick=ev=>{const e=ev.target.closest('.dd-opt');if(!e)return;ev.stopPropagation();sel.selectedIndex=+e.dataset.i;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));sync();l.hidden=true;w.classList.remove('open')};
+}
+function scan(){document.querySelectorAll('select').forEach(build)}
+document.addEventListener('click',()=>document.querySelectorAll('.dd.open').forEach(d=>{d.classList.remove('open');d.querySelector('.dd-list').hidden=true}));
+let tm;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(scan,60)}).observe(document.documentElement,{childList:true,subtree:true});
+if(document.readyState!=='loading')scan();else document.addEventListener('DOMContentLoaded',scan);
+})();
+</script>
 </head>
 <body>
 
@@ -1308,7 +1436,7 @@ html:not([data-theme="light"]) #kisaScreen .kisa-body{background:radial-gradient
 
         <div class="menu-divider"></div>
         <div class="menu-section-title"><span class="st-en">Administration</span></div>
-        <div class="menu-item" id="openAdminItem" onclick="window.location.href='admin.html'">
+        <div class="menu-item" id="openAdminItem" onclick="openAdmin()">
             <div class="mi-row"><span class="menu-item-label">🔒 Admin Access</span></div>
         </div>
         <div class="menu-item-sub" style="padding:1px 16px 5px;"><div>صرف ایپ کے منتظم کے لیے؛ PIN درکار ہوگا۔</div></div>
@@ -2478,10 +2606,23 @@ html:not([data-theme="light"]) #kisaScreen .kisa-body{background:radial-gradient
     /* ── ہجری تاریخ اور ایامِ عزا ── */
     const HM=['محرم الحرام','صفر المظفر','ربیع الاول','ربیع الثانی','جمادی الاول','جمادی الثانی','رجب المرجب','شعبان المعظم','رمضان المبارک','شوال المکرم','ذیقعد','ذی الحجہ'];
     const UD=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+    /* پاکستان رویتِ ہلال کمیٹی کے اعلان کردہ مہینوں کی پہلی تاریخیں: [سال,مہینہ,دن, ہجری سال, ہجری مہینہ].
+       ہر نئے چاند کے اعلان پر ایک لائن بڑھا دیں (مثلاً شعبان کے لیے [2027,1,10,1448,8])۔ دو اعلانات کے درمیان مہینے 30/29 دن کے فرض کیے جاتے ہیں۔ */
+    const HIJRI_ANCHORS=[[2026,6,17,1448,1],[2026,12,11,1448,7]];
+    function hijriFromAnchors(d){
+      const t=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5;let a=null;
+      for(const x of [...HIJRI_ANCHORS,...(window.HIJRI_ANCHORS_EXT||[])].sort((p,q)=>Date.UTC(p[0],p[1]-1,p[2])-Date.UTC(q[0],q[1]-1,q[2]))){const st=Date.UTC(x[0],x[1]-1,x[2])/864e5;if(st<=t)a={st,y:x[3],m:x[4]}}
+      if(!a||t-a.st>400)return null;
+      let k=t-a.st,y=a.y,m=a.m;
+      for(;;){const len=m%2?30:29;if(k<len)break;k-=len;if(++m>12){m=1;y++}}
+      return{d:k+1,m,y,off:0};
+    }
     function hijriNow(){
       if(window.HIJRI_FORCE) return window.HIJRI_FORCE;
-      let off=0;try{off=+localStorage.getItem('hijriOff')||0}catch(e){}
+      let off=0;try{off=+localStorage.getItem('hijriOff2')||0}catch(e){}
       const d=new Date(Date.now()+off*864e5);
+      const ha=hijriFromAnchors(d); if(ha){ha.off=off;return ha}
+      d.setDate(d.getDate()-1);
       const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(d);
       const g=t=>+p.find(x=>x.type===t).value.replace(/\D/g,'');
       return {d:g('day'),m:g('month'),y:g('year'),off};
@@ -2495,8 +2636,8 @@ html:not([data-theme="light"]) #kisaScreen .kisa-body{background:radial-gradient
       box.hidden=!msg;box.innerHTML=msg;document.documentElement.dataset.mourn=mourn?'1':'';
     }
     document.getElementById('hijriChip').onclick=()=>{
-      let off=0;try{off=+localStorage.getItem('hijriOff')||0}catch(e){}
-      off=off>=1?-1:off+1;try{localStorage.setItem('hijriOff',off)}catch(e){}renderHijri()};
+      let off=0;try{off=+localStorage.getItem('hijriOff2')||0}catch(e){}
+      off=off>=1?-1:off+1;try{localStorage.setItem('hijriOff2',off)}catch(e){}renderHijri()};
     renderHijri();
 
     /* ── آج کا نوحہ ── */
@@ -2998,5 +3139,10 @@ html[data-theme="light"] .hd-side button svg{color:#936a2c!important;stroke:#936
 }
 </style>
 
+<script>
+(function(){const y=document.getElementById('kisaContentYaseen'),b=document.getElementById('kisaFontBar');
+if(!y||!b)return;const f=()=>{b.hidden=getComputedStyle(y).display!=='none'};
+new MutationObserver(f).observe(y,{attributes:true,attributeFilter:['style','class']});f();})();
+</script>
 </body>
 </html>
