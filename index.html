@@ -3521,5 +3521,34 @@ window.appBack=function(){
   const back=window.appBack; window.appBack=()=>{const o=$('xShare');if(o){o.remove();return true}stop();return back()};
 })();
 </script>
+<style id="kisa-style-screens">
+/* معجزات، دعائیں اور مرکزِ عبادات: حدیثِ کساء جیسا ہیڈر اور فریم */
+html body .ov.xk::before,html body #ibadahHub.xk::before{content:none!important}
+html body .ov.xk:not([hidden]),html body #ibadahHub.xk.open{top:0!important;display:flex!important;flex-direction:column;overflow:hidden!important;padding:0!important;background:#030303!important}
+.xk>.xhead{flex:none;min-height:64px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:calc(10px + env(safe-area-inset-top,0px)) 58px 10px;text-align:center;background:radial-gradient(at 50% -30%,#7a0f18 0%,#2c0609 55%,#0a0303 100%);border-bottom:2px solid #d4a84b;border-radius:0 0 26px 26px;box-shadow:0 6px 22px rgba(163,18,28,.45);color:#f0c96a;font:900 20px/1.9 ULSajid,NotoNastaliq,serif}
+html body .ov.xk>.ov-frame,html body #ibadahHub.xk>.hub-wrap{flex:1 1 0;min-height:0!important;height:auto!important;box-sizing:border-box;overflow-y:auto;width:calc(100% - 24px);max-width:760px;margin:10px auto 14px!important;padding:28px 16px 80px!important;border:2px solid #d4a84b!important;border-radius:70px 70px 16px 16px!important;background:radial-gradient(at 50% 0,rgba(110,12,20,.55),rgba(8,3,3,.9) 55%)!important;box-shadow:inset 0 0 0 5px #0a0303,inset 0 0 0 6px rgba(212,168,75,.45),0 0 26px rgba(163,18,28,.35)!important}
+.xk .rd-head-row{justify-content:center;margin-top:10px}
+.xk>.ov-frame>h2,.xk #rdTitle,.xk #hubMain>h2{display:none!important}
+html body .ov.xk .ov-x,html body #ibadahHub.xk #hubClose{top:calc(14px + env(safe-area-inset-top,0px))!important;right:12px!important}
+html[data-theme="light"] body .ov.xk:not([hidden]),html[data-theme="light"] body #ibadahHub.xk.open,html[data-theme="light"] body .ov.xk>.ov-frame,html[data-theme="light"] body #ibadahHub.xk>.hub-wrap{background:var(--bg)!important}
+</style>
+<script id="kisa-style-head">
+(function(){
+  const add=(id,get,open)=>{
+    const s=document.getElementById(id); if(!s) return;
+    const h=document.createElement('div'); h.className='xhead'; s.classList.add('xk'); s.prepend(h);
+    const set=()=>{const t=get(); if(h.textContent!==t) h.textContent=t};
+    let was=false;
+    new MutationObserver(()=>{set(); const now=open(s); if(now&&!was){const f=s.querySelector('.ov-frame,.hub-wrap'); if(f) f.scrollTop=0} was=now})
+      .observe(s,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','class']});
+    set();
+  };
+  const text=q=>(document.querySelector(q)||{}).textContent||'';
+  add('ovMj',()=>text('#ovMj .ov-frame>h2'),s=>!s.hidden);
+  add('ovDua',()=>text('#ovDua .ov-frame>h2'),s=>!s.hidden);
+  add('ovRead',()=>text('#rdTitle'),s=>!s.hidden);
+  add('ibadahHub',()=>'مرکزِ عبادات',s=>s.classList.contains('open'));
+})();
+</script>
 </body>
 </html>
