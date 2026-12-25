@@ -3550,5 +3550,25 @@ html[data-theme="light"] body .ov.xk:not([hidden]),html[data-theme="light"] body
   add('ibadahHub',()=>'مرکزِ عبادات',s=>s.classList.contains('open'));
 })();
 </script>
+<style id="mj-grid">
+.xview{display:flex;justify-content:center;gap:8px;margin:0 0 10px}
+.xview button{border:1px solid #7a5a26;border-radius:999px;background:transparent;color:#f0c96a;width:46px;height:36px;padding:0;font-size:20px;line-height:1}
+.xview button[aria-pressed=true]{background:#7a0f18;border-color:#dcb45c}
+html body :is(#mjList,#duaList).grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!important;display:flex!important;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;gap:6px;padding:12px 8px!important;border-radius:22px 22px 10px 10px!important}
+</style>
+<script id="mj-grid-script">
+(function(){
+  const setup=(listId,chipsId,key)=>{
+    const list=document.getElementById(listId), chips=document.getElementById(chipsId); if(!list||!chips) return;
+    const bar=document.createElement('div'); bar.className='xview'; chips.before(bar);
+    let mode='grid'; try{mode=localStorage.getItem(key)||'grid'}catch(e){}
+    const set=m=>{list.classList.toggle('grid',m==='grid');[...bar.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));try{localStorage.setItem(key,m)}catch(e){}};
+    [['grid','▦','گرڈ'],['list','☰','لسٹ']].forEach(([m,icon,label])=>{const b=document.createElement('button');b.type='button';b.dataset.m=m;b.textContent=icon;b.title=label;b.setAttribute('aria-label',label);b.onclick=()=>set(m);bar.append(b)});
+    set(mode);
+  };
+  setup('mjList','mjChips','xMjView'); setup('duaList','duaChips','xDuaView');
+})();
+</script>
 </body>
 </html>
