@@ -2735,6 +2735,7 @@ if(document.readyState!=='loading')scan();else document.addEventListener('DOMCon
       for(;;){const len=m%2?30:29;if(k<len)break;k-=len;if(++m>12){m=1;y++}}
       return{d:k+1,m,y,off:0};
     }
+    window.xHijri=hijriFromAnchors;
     function hijriNow(){
       if(window.HIJRI_FORCE) return window.HIJRI_FORCE;
       let off=0;try{off=+localStorage.getItem('hijriOff2')||0}catch(e){}
@@ -3117,7 +3118,7 @@ if(document.readyState!=='loading')scan();else document.addEventListener('DOMCon
     })();
     /* ── ایامِ اہلِ بیتؑ: ولادت، شہادت اور عید کا الرٹ ── */
     (function(){
-      const AY=[[7,13,'w','حضرت علی امیرالمومنینؑ'],[6,20,'w','بی بی فاطمہ زہراؑ'],[9,15,'w','امام حسن مجتبیٰؑ'],[8,3,'w','امام حسین علیہ السلام'],[8,4,'w','حضرت ابوالفضل العباسؑ'],[8,5,'w','امام زین العابدینؑ'],[8,11,'w','حضرت علی اکبرؑ'],[8,15,'w','امام مہدی عجل اللہ فرجہ'],[7,1,'w','امام محمد باقرؑ'],[3,17,'w','رسولِ اکرم حضرت محمد مصطفیٰﷺ و امام جعفر صادقؑ'],[2,7,'w','امام موسیٰ کاظمؑ'],[11,11,'w','امام علی رضاؑ'],[7,10,'w','امام محمد تقی جوادؑ'],[12,15,'w','امام علی نقی ہادیؑ'],[4,8,'w','امام حسن عسکریؑ'],[5,5,'w','حضرت زینب سلام اللہ علیہاؑ'],
+      const AY=window.AY_EVENTS=[[7,13,'w','حضرت علی امیرالمومنینؑ'],[6,20,'w','بی بی فاطمہ زہراؑ'],[9,15,'w','امام حسن مجتبیٰؑ'],[8,3,'w','امام حسین علیہ السلام'],[8,4,'w','حضرت ابوالفضل العباسؑ'],[8,5,'w','امام زین العابدینؑ'],[8,11,'w','حضرت علی اکبرؑ'],[8,15,'w','امام مہدی عجل اللہ فرجہ'],[7,1,'w','امام محمد باقرؑ'],[3,17,'w','رسولِ اکرم حضرت محمد مصطفیٰﷺ و امام جعفر صادقؑ'],[2,7,'w','امام موسیٰ کاظمؑ'],[11,11,'w','امام علی رضاؑ'],[7,10,'w','امام محمد تقی جوادؑ'],[12,15,'w','امام علی نقی ہادیؑ'],[4,8,'w','امام حسن عسکریؑ'],[5,5,'w','حضرت زینب سلام اللہ علیہاؑ'],
         [1,10,'s','امام حسین علیہ السلام اور شہدائے کربلا'],[1,25,'s','امام زین العابدینؑ'],[2,20,'s','اربعینِ حسینیؑ'],[2,28,'s','رسولِ اکرمﷺ و امام حسن مجتبیٰؑ'],[2,29,'s','امام علی رضاؑ'],[2,30,'s','امام علی رضاؑ'],[3,8,'s','امام حسن عسکریؑ'],[6,3,'s','بی بی فاطمہ زہراؑ'],[7,3,'s','امام علی نقی ہادیؑ'],[7,15,'s','حضرت زینب سلام اللہ علیہاؑ'],[7,25,'s','امام موسیٰ کاظمؑ'],[9,21,'s','حضرت علی امیرالمومنینؑ'],[10,25,'s','امام جعفر صادقؑ'],[11,29,'s','امام محمد تقی جوادؑ'],[12,7,'s','امام محمد باقرؑ'],
         [10,1,'e','عیدالفطر'],[12,10,'e','عیدالاضحیٰ'],[12,18,'e','عیدِ غدیر']];
       const head=(t,n)=>t==='w'?'ولادتِ با سعادت — '+n:t==='s'?(n.startsWith('اربعین')?n:'شہادت — '+n):n;
@@ -3400,5 +3401,125 @@ window.appBack=function(){
 *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .tile{content-visibility:auto;contain-intrinsic-size:auto 90px}
 </style>
+<style id="extra-style">
+#fontDock button{width:44px!important}
+#fontDock button.on{background:rgba(232,189,99,.35)}
+.xcard{margin:10px 0;padding:12px;border:1px solid #7a5a26;border-radius:16px;background:#2a080d;color:#f3e3c0;text-align:center}
+.xcard h3{margin:0 0 8px;color:#f0c96a;font-size:17px}
+.xbtn{border:1px solid #dcb45c;border-radius:999px;background:#3a0a11;color:#f0c96a;padding:6px 14px;font:inherit;min-width:40px}
+.xrow{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+#xShare{position:fixed;inset:0;z-index:13000;background:#0d0203;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;color:#f3e3c0;text-align:center}
+#xShare canvas{max-width:100%;max-height:80vh;border-radius:12px}
+</style>
+<script id="extra-features">
+(function(){
+  const $=id=>document.getElementById(id), dock=$('fontDock');
+  const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+  const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const reader=()=>{
+    if($('ovRead')&&!$('ovRead').hidden) return $('ovRead');
+    for(const id of ['textNohaScreen','kisaScreen']) if($(id)&&$(id).classList.contains('open')) return $(id);
+    return null;
+  };
+  const scroller=r=>{let best=null,m=0;[r,...r.querySelectorAll('*')].forEach(e=>{const d=e.scrollHeight-e.clientHeight;if(d>m&&e.clientHeight>150&&/auto|scroll/.test(getComputedStyle(e).overflowY)){m=d;best=e}});return best};
+
+  /* 1) آٹو سکرول */
+  const SPEEDS=[15,30,55]; let speed=0,raf=0,last=0,pos=0,box=null;
+  const play=el('button'); play.type='button'; play.dataset.a='play'; play.textContent='▶';
+  const share=el('button'); share.type='button'; share.dataset.a='share'; share.textContent='⤴'; share.setAttribute('aria-label','تصویر بنائیں');
+  dock.append(play,share);
+  function stop(){cancelAnimationFrame(raf);speed=0;play.textContent='▶';play.classList.remove('on')}
+  function step(t){
+    if(!speed||!box||!reader()) return stop();
+    pos+=SPEEDS[speed-1]*Math.min(.1,(t-last)/1000); last=t; box.scrollTop=pos;
+    if(box.scrollTop>=box.scrollHeight-box.clientHeight-1) return stop();
+    raf=requestAnimationFrame(step);
+  }
+  play.addEventListener('click',()=>{
+    const r=reader(); if(!r) return;
+    if(speed===3) return stop();
+    speed++; play.textContent=speed+'×'; play.classList.add('on');
+    if(speed===1){box=scroller(r); if(!box) return stop(); pos=box.scrollTop; last=performance.now(); raf=requestAnimationFrame(step)}
+  });
+  document.addEventListener('touchstart',e=>{if(speed&&!dock.contains(e.target))stop()},{passive:true});
+  dock.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.a!=='play')stop()});
+
+  /* 2) تصویر کا کارڈ: سکرین کے درمیان والا پیراگراف */
+  share.addEventListener('click',async()=>{
+    const r=reader(); if(!r) return;
+    let best=null,dist=1e9;
+    r.querySelectorAll('p,div,span,h2,h3,li').forEach(e=>{
+      if(e.children.length>12||!e.checkVisibilitySafe&&!e.getClientRects().length) return;
+      if([...e.children].some(c=>/^(P|DIV|LI)$/.test(c.tagName))) return;
+      const t=e.innerText.trim(); if(t.length<20||t.length>600) return;
+      const b=e.getBoundingClientRect(), d=Math.abs((b.top+b.bottom)/2-innerHeight/2); if(d<dist){dist=d;best=t}
+    });
+    if(!best) return;
+    try{await document.fonts.ready}catch(e){}
+    const c=el('canvas'); c.width=1080; c.height=1350; const x=c.getContext('2d');
+    const font=getComputedStyle(r.querySelector('p')||r).fontFamily; let size=56,lines;
+    do{ x.font=size+'px '+font; lines=[]; let l='';
+      best.split(/\s+/).forEach(w=>{const n=l?l+' '+w:w; if(x.measureText(n).width>880&&l){lines.push(l);l=w}else l=n}); lines.push(l); size-=2;
+    }while(lines.length*size*2.1>1040&&size>24);
+    x.fillStyle='#2a060c';x.fillRect(0,0,1080,1350); x.strokeStyle='#dcb45c';x.lineWidth=4;x.strokeRect(36,36,1008,1278);
+    x.fillStyle='#f6ead0';x.textAlign='center';x.direction='rtl';
+    const lh=size*2.1; lines.forEach((l,i)=>x.fillText(l,540,675-(lines.length-1)*lh/2+i*lh));
+    x.font='40px '+font;x.fillStyle='#f0c96a';x.fillText('صدائے حسینؑ',540,1260);
+    const o=el('div'); o.id='xShare'; const close=el('button','xbtn','بند کریں'); close.onclick=()=>o.remove();
+    o.append(c,el('div',null,'سکرین شاٹ لے کر شیئر کریں'),close); document.body.append(o);
+  });
+
+  /* 3) جہاں چھوڑا تھا */
+  let opener=null,timer=0;
+  document.addEventListener('click',e=>{
+    const o=e.target.closest('#mjList .ov-item,#duaList .ov-item,.tile,#kisaBtn,#kisaScreen [data-v]'); if(!o) return;
+    if(o.matches('.ov-item')) opener={list:o.parentElement.id,text:o.textContent};
+    else if(o.matches('.tile')) opener={list:'tile',text:o.textContent};
+    else opener={list:'kisa',tab:o.dataset.v||'ar'};
+  },true);
+  document.addEventListener('scroll',e=>{
+    const r=reader(); if(!r||!opener||!r.contains(e.target)) return;
+    clearTimeout(timer); const t=e.target,o=opener; timer=setTimeout(()=>save('xLast',{o,top:t.scrollTop}),300);
+  },true);
+  function resume(){
+    const s=load('xLast',null); if(!s) return; const o=s.o; $('hubClose').click();
+    const find=q=>[...document.querySelectorAll(q)].find(e=>e.textContent===o.text);
+    if(o.list==='kisa'){$('kisaBtn').click(); setTimeout(()=>{const t=document.querySelector('#kisaScreen [data-v="'+o.tab+'"]');if(t)t.click()},300)}
+    else if(o.list==='tile'){const t=find('.tile');if(t)t.click()}
+    else {$(o.list==='mjList'?'mjBtn':'duaBtn').click(); setTimeout(()=>{const t=find('#'+o.list+' .ov-item');if(t)t.click()},300)}
+    setTimeout(()=>{const r=reader(),b=r&&scroller(r);if(b)b.scrollTop=s.top},1100);
+  }
+
+  /* 4) کاؤنٹ ڈاؤن  5) قضا نماز — مرکزِ عبادات میں */
+  const host=$('hubMain'), cont=el('div','xcard'), count=el('div','xcard'), qaza=el('div','xcard');
+  const go=el('button','xbtn','📖 جہاں چھوڑا تھا وہیں سے پڑھیں'); go.type='button'; go.onclick=resume; cont.append(go);
+  host.querySelector('h2').after(cont,count,qaza);
+  function renderCount(){
+    count.replaceChildren(el('h3',null,'آنے والے ایام'));
+    let off=0;try{off=+localStorage.getItem('hijriOff2')||0}catch(e){}
+    let n=1,found=0;
+    for(;n<=360&&found<3;n++){
+      const h=window.xHijri&&window.xHijri(new Date(Date.now()+(n+off)*864e5)); if(!h) break;
+      (window.AY_EVENTS||[]).filter(a=>a[0]===h.m&&a[1]===h.d).forEach(a=>{
+        if(found++<3) count.append(el('div',null,(a[2]==='w'?'ولادت: ':a[2]==='s'?'شہادت / عزا: ':'')+a[3]+' — '+n+' دن باقی'));
+      });
+    }
+    count.append(el('small',null,'تاریخ اندازاً ہے، چاند کے اعلان سے ایک دن کا فرق ہو سکتا ہے'));
+  }
+  function renderQaza(){
+    const q=load('xQaza',{}); qaza.replaceChildren(el('h3',null,'قضا نماز کا حساب'));
+    ['فجر','ظہر','عصر','مغرب','عشاء'].forEach(name=>{
+      const v=q[name]||{left:0,done:0}, row=el('div','xrow'), btns=el('div');
+      const b=(label,fn)=>{const k=el('button','xbtn',label);k.type='button';k.onclick=()=>{fn();q[name]=v;save('xQaza',q);renderQaza()};btns.append(k)};
+      b('+ باقی',()=>v.left++); b('✓ ادا',()=>{if(v.left>0){v.left--;v.done++}});
+      b('↺',()=>{if(v.done>0){v.done--;v.left++}else if(v.left>0)v.left--});
+      row.append(el('span',null,name+': باقی '+v.left+' • ادا '+v.done),btns); qaza.append(row);
+    });
+  }
+  $('hubBtn').addEventListener('click',()=>{cont.hidden=!load('xLast',null);renderCount();renderQaza()});
+  const back=window.appBack; window.appBack=()=>{const o=$('xShare');if(o){o.remove();return true}stop();return back()};
+})();
+</script>
 </body>
 </html>
