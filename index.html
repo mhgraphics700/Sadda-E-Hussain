@@ -3997,9 +3997,18 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
       fill.style.width=done+'%'; pct.textContent=Math.round(done)+'%';
       label.textContent=pack().stage[done<30?0:done<65?1:2]}; step(); const tick=setInterval(step,250); bottom();
     const messages=[...history.slice(-4),{role:'user',content:q}];
-    const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),45000);
-    let data=null;
-    try{const r=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages}),signal:ctl.signal}); data=await r.json()}catch(e){}
+    const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),90000);
+    let data=null, transportError='';
+    try{
+      const r=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages}),signal:ctl.signal,cache:'no-store'});
+      const raw=await r.text();
+      try{data=raw?JSON.parse(raw):null}catch(parseErr){
+        const clean=String(raw||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,180);
+        transportError='HTTP '+r.status+' — server ne JSON ke bajaye doosra response diya'+(clean?': '+clean:'');
+      }
+      if(!r.ok && data && !data.error) data.error='Server error (HTTP '+r.status+').';
+      if(!r.ok && data && !data.status) data.status=r.status;
+    }catch(e){transportError=e&&e.name==='AbortError'?'جواب آنے میں 90 سیکنڈ سے زیادہ لگ گئے۔ دوبارہ کوشش کریں یا Cloudflare Logs میں Request ID چیک کریں۔':'سرور سے رابطے میں خرابی: '+String(e&&e.message||e||'Network request failed').slice(0,150)}
     clearTimeout(timer); clearInterval(tick); if(data&&data.answer&&my===gen){fill.style.width='100%';pct.textContent='100%';await new Promise(r=>setTimeout(r,300))} busy=false; $('aiSend').disabled=false;
     if(my!==gen) return;
     wait.remove();
@@ -4008,13 +4017,15 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
       saved.push({q,a:data.answer,r:Array.isArray(data.references)?data.references:[]}); saved=saved.slice(-20); store();
       a.scrollIntoView({block:'start'});
     }else{
-      const t=pack(); let msg=data?(t.err[data.code]||data.error||t.err.other):t.err.net;
-      if(!data){
+      const t=pack(); let msg=data?(t.err[data.code]||data.error||t.err.other):transportError||t.err.net;
+      if(data&&data.detail) msg+='\nتفصیل: '+String(data.detail).slice(0,220);
+      if(data&&data.diagnostic) msg+='\nتشخیصی معلومات: '+JSON.stringify(data.diagnostic).slice(0,220);
+      if(data&&data.requestId) msg+='\nRequest ID: '+data.requestId;
+      if(!data&&!transportError){
         if(window.Android&&!window.Android.aiAllowed) msg=t.err.apk;
-        else { try{const g=await fetch(AI_URL,{cache:'no-store'}); await g.text(); msg=t.err.crash}catch(e){} }
-        if(my!==gen) return;
+        else msg=t.err.crash;
       }
-      const bad=bubble(msg+(data&&data.status?' ['+data.status+']':''),'err'), again=el('button','aiCopy',t.retry); again.type='button'; again.style.margin='6px auto 0';
+      const bad=bubble(msg,'err'), again=el('button','aiCopy',t.retry); again.type='button'; again.style.margin='6px auto 0';
       again.onclick=()=>{mine.remove();bad.remove();input.value=q;send()}; bad.append(again);
     }
   }
