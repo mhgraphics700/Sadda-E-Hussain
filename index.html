@@ -3525,11 +3525,11 @@ window.appBack=function(){
 /* معجزات، دعائیں اور مرکزِ عبادات: حدیثِ کساء جیسا ہیڈر اور فریم */
 html body .ov.xk::before,html body #ibadahHub.xk::before{content:none!important}
 html body .ov.xk:not([hidden]),html body #ibadahHub.xk.open{top:0!important;display:flex!important;flex-direction:column;overflow:hidden!important;padding:0!important;background:#030303!important}
-.xk>.xhead{flex:none;min-height:64px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:calc(10px + env(safe-area-inset-top,0px)) 58px 10px;text-align:center;background:radial-gradient(at 50% -30%,#7a0f18 0%,#2c0609 55%,#0a0303 100%);border-bottom:2px solid #d4a84b;border-radius:0 0 26px 26px;box-shadow:0 6px 22px rgba(163,18,28,.45);color:#f0c96a;font:900 20px/1.9 ULSajid,NotoNastaliq,serif}
+.xk>.xhead{flex:none;min-height:64px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:10px 58px 10px;text-align:center;background:radial-gradient(at 50% -30%,#7a0f18 0%,#2c0609 55%,#0a0303 100%);border-bottom:2px solid #d4a84b;border-radius:0 0 26px 26px;box-shadow:0 6px 22px rgba(163,18,28,.45);color:#f0c96a;font:900 20px/1.9 ULSajid,NotoNastaliq,serif}
 html body .ov.xk>.ov-frame,html body #ibadahHub.xk>.hub-wrap{flex:1 1 0;min-height:0!important;height:auto!important;box-sizing:border-box;overflow-y:auto;width:calc(100% - 24px);max-width:760px;margin:10px auto 14px!important;padding:28px 16px 80px!important;border:2px solid #d4a84b!important;border-radius:70px 70px 16px 16px!important;background:radial-gradient(at 50% 0,rgba(110,12,20,.55),rgba(8,3,3,.9) 55%)!important;box-shadow:inset 0 0 0 5px #0a0303,inset 0 0 0 6px rgba(212,168,75,.45),0 0 26px rgba(163,18,28,.35)!important}
 .xk .rd-head-row{justify-content:center;margin-top:10px}
 .xk>.ov-frame>h2,.xk #rdTitle,.xk #hubMain>h2{display:none!important}
-html body .ov.xk .ov-x,html body #ibadahHub.xk #hubClose{top:calc(14px + env(safe-area-inset-top,0px))!important;right:12px!important}
+html body .ov.xk .ov-x,html body #ibadahHub.xk #hubClose{top:14px!important;right:12px!important}
 html[data-theme="light"] body .ov.xk:not([hidden]),html[data-theme="light"] body #ibadahHub.xk.open,html[data-theme="light"] body .ov.xk>.ov-frame,html[data-theme="light"] body #ibadahHub.xk>.hub-wrap{background:var(--bg)!important}
 </style>
 <script id="kisa-style-head">
@@ -3594,53 +3594,239 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
 })();
 </script>
 <style id="ai-style">
-#aiScreen{position:fixed;inset:0;z-index:12500;display:flex;flex-direction:column;background:#030303;color:#f3e3c0}
+#aiScreen{position:fixed;inset:0;z-index:12500;display:flex;flex-direction:column;color:#f6ead0;background:radial-gradient(at 50% 0,#3a0810,#070303 60%)}
 #aiScreen[hidden]{display:none}
-#aiHead{flex:none;position:relative;padding:calc(14px + env(safe-area-inset-top,0px)) 58px 14px;text-align:center;font:900 20px/1.9 ULSajid,NotoNastaliq,serif;color:#f0c96a;border-bottom:2px solid #d4a84b;border-radius:0 0 26px 26px;background:radial-gradient(at 50% -30%,#7a0f18,#2c0609 55%,#0a0303)}
-#aiClose{position:absolute;right:12px;bottom:14px;width:36px;height:36px;border:1px solid #dcb45c;border-radius:10px;background:#3a0a11;color:#f0c96a}
-#aiLog{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
-#aiLog div{padding:10px 14px;border:1px solid #7a5a26;border-radius:18px;white-space:pre-wrap;line-height:2.1;max-width:92%;align-self:flex-end;background:#22070b;user-select:text}
-#aiLog div.me{align-self:flex-start;background:#5a0d16}
-#aiLog div.note{align-self:center;text-align:center;font-size:13px;opacity:.8}
-#aiBar{flex:none;display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
-#aiText{flex:1;min-width:0;resize:none;border:1px solid #dcb45c;border-radius:16px;background:#14060a;color:#fff;padding:8px 12px;font:inherit}
+#aiScreen button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#aiHead{flex:none;display:flex;align-items:center;gap:10px;direction:ltr;padding:12px;border-bottom:1px solid #d4a84b;border-radius:0 0 26px 26px;background:linear-gradient(160deg,#5c0d16,#1d0507);box-shadow:0 8px 24px rgba(0,0,0,.55)}
+#aiHead .t{flex:1;text-align:center;line-height:1.5}
+#aiHead b{display:block;color:#f3cf7a;font-size:18px}
+#aiHead small{display:block;font-size:11px;opacity:.75}
+.aiIco{flex:none;min-width:38px;height:38px;padding:0 8px;border:1px solid rgba(220,180,92,.7);border-radius:12px;background:rgba(255,255,255,.05);color:#f3cf7a}
+#aiLog{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:12px}
+.aiWelcome{margin:6px 0;padding:20px 16px;text-align:center;border:1px solid rgba(220,180,92,.55);border-radius:28px 28px 16px 16px;background:linear-gradient(180deg,rgba(122,15,24,.45),rgba(20,6,8,.8))}
+.aiWelcome .star{display:inline-flex;width:56px;height:56px;align-items:center;justify-content:center;border-radius:50%;font-size:28px;color:#2a060a;background:linear-gradient(135deg,#f7dfa0,#b8872f)}
+.aiWelcome h3{margin:10px 0 2px;color:#f3cf7a;font-size:18px;line-height:1.9}
+.aiWelcome p{margin:0;font-size:13px;line-height:1.9;opacity:.85}
+.aiChips{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.aiChips button{padding:8px 14px;border:1px solid rgba(220,180,92,.45);border-radius:999px;background:rgba(0,0,0,.35);color:#f6ead0;font-size:14px!important}
+.aiMsg{max-width:90%;padding:11px 15px;border-radius:20px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;border:1px solid rgba(220,180,92,.4);background:#1c070a;align-self:flex-start;border-bottom-left-radius:6px}
+.aiMsg.me{align-self:flex-end;background:linear-gradient(135deg,#7a0f18,#4a0910);border-radius:20px 20px 6px 20px}
+.aiMsg.err{align-self:center;text-align:center;border-color:#e07a5f;background:#2b0d0a}
+.aiCopy{display:block;margin-top:6px;padding:0 10px;font-size:12px!important;border:1px solid rgba(220,180,92,.4);border-radius:999px;background:none;color:#f3cf7a}
+.aiLoad{align-self:stretch;max-width:100%}
+.aiLoad .row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.aiLoad b{color:#f3cf7a;direction:ltr}
+.aiLoad .bar{height:8px;margin-top:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.aiLoad .bar span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#b8872f,#f7dfa0);transition:width .25s}
+.aiDots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#f3cf7a;animation:aiDot 1s infinite}
+.aiDots i:nth-child(2){animation-delay:.15s}.aiDots i:nth-child(3){animation-delay:.3s}
+@keyframes aiDot{40%{opacity:.25;transform:translateY(-4px)}}
+#aiBar{flex:none;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(220,180,92,.35);background:#0d0405}
+#aiRow{display:flex;gap:8px;align-items:flex-end;direction:ltr}
+#aiText{flex:1;min-width:0;resize:none;border:1px solid rgba(220,180,92,.7);border-radius:22px;background:#190709;color:#fff;padding:10px 16px;font:inherit;line-height:1.7}
+#aiSend{flex:none;width:48px;height:48px;border:0;border-radius:50%;font-size:20px!important;color:#2a060a;background:linear-gradient(135deg,#f7dfa0,#b8872f)}
+#aiSend:disabled{opacity:.4}
+#aiNote{margin-top:5px;text-align:center;font-size:11px;opacity:.65}
 </style>
-<div id="aiScreen" hidden dir="rtl">
-  <div id="aiHead">اسلامی سوال و جواب<button type="button" id="aiClose" aria-label="بند کریں">✕</button></div>
-  <div id="aiLog"><div class="note">یہ AI ہے، غلطی کر سکتا ہے۔ شرعی مسئلے پر اپنے مرجع کے رسالے یا عالم سے تصدیق کریں۔</div></div>
-  <div id="aiBar"><textarea id="aiText" rows="2" maxlength="600" placeholder="اپنا اسلامی سوال لکھیں…"></textarea><button type="button" class="xbtn" id="aiSend">پوچھیں</button></div>
+<div id="aiScreen" hidden>
+  <div id="aiHead">
+    <button type="button" class="aiIco" id="aiClose" aria-label="Close">✕</button>
+    <button type="button" class="aiIco" id="aiClear" aria-label="New chat">↻</button>
+    <div class="t"><b id="aiTitle"></b><small id="aiSub"></small></div>
+    <button type="button" class="aiIco" id="aiLang" aria-label="Language"></button>
+  </div>
+  <div id="aiLog"></div>
+  <div id="aiBar"><div id="aiRow"><textarea id="aiText" rows="1" maxlength="600" dir="auto"></textarea><button type="button" id="aiSend" aria-label="Send">➤</button></div><div id="aiNote"></div></div>
 </div>
 <script id="ai-chat">
 (function(){
-  /* ↓↓↓ اپنے Cloudflare Worker کا پتا یہاں لکھیں ↓↓↓ */
+  /* ↓↓↓ Cloudflare Worker کا پتا ↓↓↓ */
   const AI_URL='https://sadda-e-hussain.mhcheena786.workers.dev/';
-  const $=id=>document.getElementById(id), hub=$('hubMain'), history=[];
-  if(!hub||!AI_URL) return;
-  /* ہوم سکرین: روزانہ اعمال کی جگہ AI کا بٹن */
-  const old=$('amalBtn'); if(!old) return;
-  const ai=old.cloneNode(true); ai.id='aiBtn'; ai.setAttribute('aria-label','اسلامی سوال');
-  const w=document.createTreeWalker(ai,NodeFilter.SHOW_TEXT); let n;
-  while((n=w.nextNode())) if(n.textContent.includes('روزانہ اعمال')) n.textContent=n.textContent.replace('روزانہ اعمال','اسلامی AI');
-  const svg=ai.querySelector('svg'); if(svg) svg.innerHTML='<path d="M4 5h16v11H9l-5 4z"/><path d="M9 10.5h.01M12 10.5h.01M15 10.5h.01"/>';
-  old.replaceWith(ai);
-  ai.addEventListener('click',()=>{$('aiScreen').hidden=false});
-  $('aiClose').onclick=()=>{$('aiScreen').hidden=true};
-  const add=(text,cls)=>{const d=document.createElement('div');d.textContent=text;d.dir='auto';if(cls)d.className=cls;$('aiLog').append(d);d.scrollIntoView({block:'nearest'});return d};
-  $('aiSend').onclick=async()=>{
-    const q=$('aiText').value.trim(); if(!q) return;
-    $('aiSend').disabled=true; $('aiText').value=''; add(q,'me'); const wait=add('جواب آ رہا ہے…','note');
-    const messages=[...history.slice(-4),{role:'user',content:q}];
-    const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),45000);
-    try{
-      const r=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages}),signal:ctl.signal});
-      const data=await r.json(); if(!data.answer) throw new Error(data.error||'');
-      wait.remove(); add(data.answer); history.push({role:'user',content:q},{role:'assistant',content:data.answer.slice(0,6000)});
-    }catch(e){
-      wait.textContent=/[\u0600-\u06FF]/.test(e.message)?e.message:'انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔'; $('aiText').value=q;
-    }
-    clearTimeout(t); $('aiSend').disabled=false;
+  const $=id=>document.getElementById(id), history=[];
+  const T={
+    ur:{dir:'rtl',btn:'EN',title:'اسلامی سوال و جواب',sub:'فقہِ جعفریہ • AI',hello:'السلام علیکم',intro:'اردو، رومن اردو یا English میں اسلامی سوال پوچھیں۔',ph:'اپنا سوال لکھیں…',stage:['سوال بھیجا جا رہا ہے…','جواب تیار ہو رہا ہے…','تھوڑا سا انتظار…'],note:'AI غلطی کر سکتا ہے، شرعی مسئلہ اپنے مرجع یا عالم سے تصدیق کریں۔',copy:'کاپی',retry:'↻ دوبارہ کوشش کریں',copied:'کاپی ہو گیا',
+      chips:['حدیثِ کساء کی فضیلت کیا ہے؟','Wuzu ka sahi tareeqa kya hai?','Who was Hazrat Abbas (a.s.)?'],
+      err:{setup:'سرور کا سیٹ اپ مکمل نہیں (LIMIT یا API key)۔',key:'سرور کی API key درست نہیں۔',credit:'AI اکاؤنٹ میں credit ختم ہے۔',model:'AI ماڈل دستیاب نہیں۔',busy:'سرور مصروف ہے، ذرا دیر بعد پوچھیں۔',limit:'آج کے سوالوں کی حد پوری ہو گئی۔',input:'سوال مختصر لکھیں۔',net:'سرور تک رابطہ نہیں ہو سکا۔ انٹرنیٹ چیک کریں۔',other:'ابھی جواب نہیں مل سکا۔',apk:'AI کے لیے ایپ کا نیا ورژن (APK) انسٹال کریں۔',crash:'سرور تک رسائی ہے مگر سوال کا جواب نہیں بن سکا۔'}},
+    en:{dir:'ltr',btn:'اردو',title:'Islamic Q&A',sub:'Ja‘fari fiqh • AI',hello:'Assalamu Alaikum',intro:'Ask an Islamic question in English, Urdu or Roman Urdu.',ph:'Type your question…',stage:['Sending your question…','Preparing the answer…','Almost there…'],note:'AI can make mistakes. Confirm religious rulings with your marja or a scholar.',copy:'Copy',retry:'↻ Try again',copied:'Copied',
+      chips:['What is the merit of Hadith al-Kisa?','Namaz-e-Shab ka tareeqa kya hai?','امام حسینؑ کی زیارت کی فضیلت'],
+      err:{setup:'Server setup is incomplete (LIMIT or API key).',key:'The server API key is not valid.',credit:'The AI account is out of credit.',model:'The AI model is unavailable.',busy:'Server is busy, try again shortly.',limit:'Daily question limit reached.',input:'Please write a shorter question.',net:'Could not reach the server. Check your internet.',other:'Could not get an answer right now.',apk:'Please install the new app version (APK) to use AI.',crash:'The server is reachable but could not process the question.'}}
   };
+  let lang='ur'; try{if(localStorage.getItem('xAiLang')==='en')lang='en'}catch(e){}
+  let busy=false, gen=0;
+  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const log=$('aiLog'), input=$('aiText');
+  const bottom=()=>{log.scrollTop=log.scrollHeight};
+  function welcome(){
+    const t=T[lang], w=el('div','aiWelcome'); w.dir=t.dir;
+    const chips=el('div','aiChips');
+    t.chips.forEach(q=>{const b=el('button',null,q);b.type='button';b.dir='auto';b.onclick=()=>{input.value=q;send()};chips.append(b)});
+    w.append(el('span','star','✦'),el('h3',null,t.hello),el('p',null,t.intro),chips); return w;
+  }
+  function paint(){
+    const t=T[lang];
+    $('aiTitle').textContent=t.title; $('aiSub').textContent=t.sub; $('aiLang').textContent=t.btn;
+    input.placeholder=t.ph; $('aiNote').textContent=t.note; $('aiNote').dir=t.dir;
+    const w=log.querySelector('.aiWelcome'); if(w) w.replaceWith(welcome()); else if(!log.children.length) log.append(welcome());
+  }
+  const bubble=(text,cls)=>{const d=el('div','aiMsg'+(cls?' '+cls:''),text);d.dir='auto';log.append(d);bottom();return d};
+  let saved=[]; try{saved=JSON.parse(localStorage.getItem('xAiChat'))||[]}catch(e){}
+  const store=()=>{try{localStorage.setItem('xAiChat',JSON.stringify(saved))}catch(e){}};
+  function answer(text){
+    const a=bubble(text), c=el('button','aiCopy',T[lang].copy); c.type='button';
+    c.onclick=()=>{const x=el('textarea');x.value=text;document.body.append(x);x.select();if(document.execCommand('copy'))c.textContent=T[lang].copied;x.remove()};
+    a.append(c); return a;
+  }
+  async function send(){
+    const q=input.value.trim(); if(!q||busy) return;
+    busy=true; $('aiSend').disabled=true; input.value='';
+    const w=log.querySelector('.aiWelcome'); if(w) w.remove();
+    log.querySelectorAll('.err').forEach(e=>e.remove());
+    const mine=bubble(q,'me'), wait=bubble(''), my=gen;
+    wait.classList.add('aiLoad'); wait.dir=T[lang].dir;
+    const row=el('div','row'), label=el('span'), pct=el('b'), track=el('div','bar'), fill=el('span');
+    row.append(label,pct); track.append(fill); wait.append(row,track);
+    let done=0; const step=()=>{done+=Math.max(.4,(94-done)*.04); done=Math.min(done,94);
+      fill.style.width=done+'%'; pct.textContent=Math.round(done)+'%';
+      label.textContent=T[lang].stage[done<30?0:done<65?1:2]}; step(); const tick=setInterval(step,250); bottom();
+    const messages=[...history.slice(-4),{role:'user',content:q}];
+    const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),45000);
+    let data=null;
+    try{const r=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages}),signal:ctl.signal}); data=await r.json()}catch(e){}
+    clearTimeout(timer); clearInterval(tick); if(data&&data.answer&&my===gen){fill.style.width='100%';pct.textContent='100%';await new Promise(r=>setTimeout(r,300))} busy=false; $('aiSend').disabled=false;
+    if(my!==gen) return;
+    wait.remove();
+    if(data&&data.answer){
+      const a=answer(data.answer); history.push({role:'user',content:q},{role:'assistant',content:data.answer.slice(0,6000)});
+      saved.push({q,a:data.answer}); saved=saved.slice(-20); store();
+      a.scrollIntoView({block:'start'});
+    }else{
+      const t=T[lang]; let msg=data?(t.err[data.code]||data.error||t.err.other):t.err.net;
+      if(!data){
+        if(window.Android&&!window.Android.aiAllowed) msg=t.err.apk;
+        else { try{const g=await fetch(AI_URL,{cache:'no-store'}); await g.text(); msg=t.err.crash}catch(e){} }
+        if(my!==gen) return;
+      }
+      const bad=bubble(msg+(data&&data.status?' ['+data.status+']':''),'err'), again=el('button','aiCopy',t.retry); again.type='button'; again.style.margin='6px auto 0';
+      again.onclick=()=>{mine.remove();bad.remove();input.value=q;send()}; bad.append(again);
+    }
+  }
+  $('aiSend').onclick=send;
+  $('aiLang').onclick=()=>{lang=lang==='ur'?'en':'ur';try{localStorage.setItem('xAiLang',lang)}catch(e){}paint()};
+  $('aiClear').onclick=()=>{gen++;history.length=0;saved=[];store();log.replaceChildren();input.value='';paint()};
+  $('aiClose').onclick=()=>{$('aiScreen').hidden=true};
+  /* ہوم سکرین: روزانہ اعمال کی جگہ AI کا بٹن */
+  const old=$('amalBtn');
+  if(old){
+    const ai=old.cloneNode(true); ai.id='aiBtn'; ai.setAttribute('aria-label','اسلامی AI');
+    const w=document.createTreeWalker(ai,NodeFilter.SHOW_TEXT); let n;
+    while((n=w.nextNode())) if(n.textContent.includes('روزانہ اعمال')) n.textContent=n.textContent.replace('روزانہ اعمال','اسلامی AI');
+    const svg=ai.querySelector('svg'); if(svg) svg.innerHTML='<path d="M4 5h16v11H9l-5 4z"/><path d="M9 10.5h.01M12 10.5h.01M15 10.5h.01"/>';
+    old.replaceWith(ai);
+    ai.addEventListener('click',()=>{$('aiScreen').hidden=false});
+  }
+  if(saved.length){saved.forEach(m=>{bubble(m.q,'me');answer(m.a);history.push({role:'user',content:m.q},{role:'assistant',content:m.a.slice(0,6000)})})}
+  paint();
+  $('aiBtn')&&$('aiBtn').addEventListener('click',()=>setTimeout(bottom,50));
   const back=window.appBack; window.appBack=()=>{if(!$('aiScreen').hidden){$('aiScreen').hidden=true;return true}return back()};
+})();
+</script>
+<style id="pro-style">
+#proPanel{position:fixed;inset:0;z-index:12400;overflow-y:auto;background:#0b0304;color:#f6ead0;padding:12px}
+#proPanel[hidden]{display:none}
+#proPanel header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#f3cf7a;font-size:18px}
+#proPanel input{width:100%;box-sizing:border-box;border:1px solid #dcb45c;border-radius:20px;background:#190709;color:#fff;padding:10px 16px;font:inherit}
+.proRow{display:block;width:100%;margin-top:8px;padding:10px 14px;border:1px solid #7a5a26;border-radius:16px;background:#22070b;color:#f6ead0;font:inherit;text-align:right}
+.favStar{display:inline-block;align-self:center;padding:0 8px;font-size:20px;color:#f3cf7a}
+.favStar::after{content:'☆'}
+.fav .favStar::after{content:'★'}
+#mjList:not(.grid),#duaList:not(.grid){display:flex;flex-direction:column}
+#mjList .fav,#duaList .fav{order:-1}
+</style>
+<div id="proPanel" hidden dir="rtl"><header><span id="proTitle"></span><button type="button" class="xbtn" id="proClose">✕</button></header><div id="proBody"></div></div>
+<script id="pro-features">
+(function(){
+  const $=id=>document.getElementById(id), hub=$('hubMain');
+  const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+  const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const row=(text,fn)=>{const b=el('button','proRow',text);b.type='button';b.onclick=fn;return b};
+  const panel=(title)=>{$('proTitle').textContent=title;$('proBody').replaceChildren();$('proPanel').hidden=false;return $('proBody')};
+  const close=()=>{$('proPanel').hidden=true};
+  $('proClose').onclick=close;
+
+  /* پسندیدہ ★ */
+  let favs=load('xFavs',[]);
+  const keyOf=item=>item.textContent.trim();
+  ['mjList','duaList'].forEach(id=>{
+    const list=$(id); if(!list) return;
+    const mark=()=>list.querySelectorAll('.ov-item').forEach(i=>{
+      if(i.querySelector('.favStar')) return;
+      const s=el('span','favStar'); i.append(s); i.classList.toggle('fav',favs.includes(keyOf(i)));
+      s.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();const k=keyOf(i),on=!favs.includes(k);favs=on?[...favs,k]:favs.filter(x=>x!==k);i.classList.toggle('fav',on);save('xFavs',favs)});
+    });
+    new MutationObserver(mark).observe(list,{childList:true}); mark();
+  });
+
+  /* پوری ایپ میں تلاش */
+  function search(){
+    const body=panel('🔍 تلاش'), input=el('input'), out=el('div'); input.placeholder='نوحہ، دعا یا معجزہ…'; body.append(input,out);
+    [['duaBtn','ovDua'],['mjBtn','ovMj']].forEach(([b,o])=>{$(b).click();$(o).hidden=true});
+    const norm=t=>t.replace(/[\u064B-\u065F\u0670]/g,'').replace(/[أإآ]/g,'ا').toLowerCase();
+    const all=[['.tile','نوحہ',null],['#duaList .ov-item','دعا','duaBtn'],['#mjList .ov-item','معجزہ','mjBtn']]
+      .flatMap(([q,kind,btn])=>[...document.querySelectorAll(q)].map(n=>({n,kind,btn,t:n.textContent.replace(/\s+/g,' ').trim()})));
+    input.oninput=()=>{
+      const q=norm(input.value.trim()); out.replaceChildren(); if(q.length<2) return;
+      const hits=all.filter(x=>norm(x.t).includes(q)).slice(0,30);
+      hits.forEach(x=>out.append(row(x.kind+': '+x.t,()=>{close();$('hubClose').click();if(x.btn)$(x.btn).click();x.n.click()})));
+      if(!hits.length) out.append(el('p',null,'کچھ نہیں ملا'));
+    };
+    input.focus();
+  }
+
+  /* 40 دن کا عمل */
+  function chilla(){
+    const body=panel('📿 40 دن کا عمل'), s=load('x40',{n:0,last:''}), today=new Date().toDateString();
+    body.append(el('p',null,(s.name||'زیارتِ عاشورا')+' — دن '+s.n+' / 40'));
+    const bar=el('progress'); bar.max=40; bar.value=s.n; bar.style.width='100%'; body.append(bar);
+    body.append(row(s.last===today?'✓ آج کا عمل درج ہے':'آج کا عمل مکمل کیا',()=>{if(s.last!==today&&s.n<40){s.n++;s.last=today;save('x40',s);chilla()}}));
+    const name=el('input'); name.placeholder='عمل کا نام بدلیں'; name.onchange=()=>{if(name.value.trim()){s.name=name.value.trim();save('x40',s);chilla()}}; body.append(name);
+    let sure=false; const reset=row('دوبارہ شروع کریں',()=>{if(!sure){sure=true;reset.textContent='پکا؟ دوبارہ دبائیں';return}save('x40',{n:0,last:'',name:s.name});chilla()}); body.append(reset);
+  }
+
+  /* کوئز: پہلا جواب درست ہے، دکھاتے وقت ترتیب بدلتی ہے */
+  const Q=[['حضرت علیؑ کی ولادت کہاں ہوئی؟','خانۂ کعبہ','مدینہ','کوفہ'],['واقعۂ کربلا کس سنِ ہجری میں ہوا؟','61 ہجری','40 ہجری','72 ہجری'],['حضرت عباسؑ کی والدہ کون ہیں؟','بی بی ام البنینؑ','بی بی فاطمہؑ','بی بی رباب'],['امام زین العابدینؑ کی دعاؤں کا مجموعہ کون سا ہے؟','صحیفۂ سجادیہ','نہج البلاغہ','مفاتیح الجنان'],['نہج البلاغہ میں کس کے خطبات ہیں؟','حضرت علیؑ','امام حسنؑ','امام صادقؑ'],['روزِ عاشور کس مہینے میں ہے؟','محرم','صفر','رجب'],['ائمۂ اہلِ بیتؑ کی تعداد کتنی ہے؟','12','10','14'],['امام رضاؑ کا روضہ کہاں ہے؟','مشہد','نجف','سامرہ']];
+  function quiz(i=0,score=0){
+    const body=panel('❓ کوئز');
+    if(i>=Q.length){body.append(el('p',null,'نتیجہ: '+score+' / '+Q.length),row('دوبارہ کھیلیں',()=>quiz()));return}
+    const [q,...o]=Q[i]; body.append(el('p',null,(i+1)+'. '+q));
+    let done=false;
+    [...o].sort(()=>Math.random()-.5).forEach(a=>body.append(row(a,function(){
+      if(done) return; done=true; const ok=a===o[0]; this.textContent=(ok?'✓ ':'✗ ')+a;
+      body.append(el('p',null,ok?'درست!':'درست جواب: '+o[0]),row('اگلا سوال',()=>quiz(i+1,score+(ok?1:0))));
+    })));
+  }
+  const card=el('div','xcard'); [['🔍 تلاش',search],['📿 40 دن',chilla],['❓ کوئز',()=>quiz()]].forEach(([t,f])=>{const b=el('button','xbtn',t);b.type='button';b.style.margin='3px';b.onclick=f;card.append(b)});
+  hub.querySelector('h2').after(card);
+
+  /* AI کے جواب کی تصویر */
+  const log=$('aiLog');
+  const addShare=()=>log.querySelectorAll('.aiCopy').forEach(c=>{
+    const m=c.parentElement; if(m.classList.contains('err')||m.querySelector('.aiShare')) return;
+    const b=el('button','aiCopy aiShare','⤴ تصویر'); b.type='button'; m.append(b);
+    b.onclick=()=>{
+      const text=m.firstChild.textContent, cv=el('canvas'), x=cv.getContext('2d'); cv.width=1080;
+      let lines=[]; x.font='34px serif';
+      text.split('\n').forEach(p=>{let l='';p.split(' ').forEach(w=>{const n=l?l+' '+w:w;if(x.measureText(n).width>940&&l){lines.push(l);l=w}else l=n});lines.push(l)});
+      cv.height=Math.min(4000,lines.length*66+220); x.fillStyle='#2a060c';x.fillRect(0,0,1080,cv.height);
+      x.fillStyle='#f6ead0';x.font='34px serif';x.direction='rtl';x.textAlign='center';lines.forEach((l,i)=>x.fillText(l,540,90+i*66));
+      x.fillStyle='#f3cf7a';x.fillText('صدائے حسینؑ • AI جواب، عالم سے تصدیق کریں',540,cv.height-50);
+      const o=el('div');o.id='xShare';const shut=el('button','xbtn','بند کریں');shut.onclick=()=>o.remove();
+      o.style.zIndex=13000;o.append(cv,el('div',null,'سکرین شاٹ لے کر شیئر کریں'),shut);document.body.append(o);
+    };
+  });
+  new MutationObserver(addShare).observe(log,{childList:true,subtree:true}); addShare();
+
+  const back=window.appBack; window.appBack=()=>{if($('xShare')){$('xShare').remove();return true}if(!$('proPanel').hidden){close();return true}return back()};
 })();
 </script>
 </body>
