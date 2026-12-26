@@ -3617,12 +3617,22 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
 .aiMsg.err{align-self:center;text-align:center;border-color:#e07a5f;background:#2b0d0a}
 .aiCopy{display:block;margin-top:6px;padding:0 10px;font-size:12px!important;border:1px solid rgba(220,180,92,.4);border-radius:999px;background:none;color:#f3cf7a}
 
-.aiRefs{margin-top:10px;padding-top:8px;border-top:1px solid rgba(220,180,92,.28);font-size:11px;line-height:1.65;white-space:normal;color:rgba(246,234,208,.82)}
-.aiRefsTitle{font-weight:700;color:#f3cf7a;margin-bottom:4px;font-size:11px}
-.aiRefItem{padding:5px 7px;margin:4px 0;border-radius:8px;background:rgba(255,255,255,.035);border-inline-start:2px solid rgba(220,180,92,.55)}
-.aiRefSource{font-weight:700;color:#f6ead0;margin-bottom:2px}
-.aiRefMeta{opacity:.86;overflow-wrap:anywhere}
-.aiRefNotice{margin-top:5px;font-size:10px;opacity:.68}
+.aiRefs{margin-top:5px;padding-top:4px;border-top:1px solid rgba(220,180,92,.2);font-size:10px;line-height:1.45;color:rgba(246,234,208,.78);white-space:normal}
+.aiRefs summary{display:block;cursor:pointer;list-style:none;color:#f3cf7a;font-size:10px;font-weight:650;line-height:1.45;max-height:2.9em;overflow:hidden;overflow-wrap:anywhere;padding:1px 0}
+.aiRefs summary::-webkit-details-marker{display:none}
+.aiRefs summary::after{content:'＋';float:inline-end;margin-inline-start:6px;opacity:.75}
+.aiRefs[open] summary::after{content:'−'}
+.aiRefsDetails{padding-top:4px}
+.aiRefItem{padding:3px 5px;margin:3px 0;border-radius:6px;background:rgba(255,255,255,.025);border-inline-start:2px solid rgba(220,180,92,.45)}
+.aiRefSource{font-weight:700;color:#f6ead0;margin-bottom:1px;font-size:10px}
+.aiRefMeta{opacity:.86;overflow-wrap:anywhere;font-size:9.7px;line-height:1.45}
+.aiRefNotice{margin-top:4px;font-size:9px;line-height:1.4;opacity:.66}
+.aiRefsEmpty{margin-top:5px;padding-top:3px;border-top:1px solid rgba(220,180,92,.16);font-size:9.5px;line-height:1.35;opacity:.68}
+.aiMsgActions{display:flex;align-items:center;gap:6px;margin-top:5px}
+.aiSpeak,.aiCopy{display:inline-flex;align-items:center;justify-content:center;min-height:25px;margin:0;padding:2px 9px;font-size:10px!important;border:1px solid rgba(220,180,92,.32);border-radius:999px;background:rgba(255,255,255,.015);color:#f3cf7a}
+.aiVoiceBtn{flex:none;width:44px;height:44px;border:1px solid rgba(220,180,92,.62);border-radius:50%;background:rgba(255,255,255,.04);color:#f3cf7a;font-size:19px!important}
+.aiVoiceBtn.listening{background:#7a0f18;border-color:#ff9b91;color:#fff;box-shadow:0 0 0 3px rgba(255,90,80,.12)}
+.aiVoiceBtn:disabled{opacity:.45}
 .aiLoad{align-self:stretch;max-width:100%}
 .aiLoad .row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
 .aiLoad b{color:#f3cf7a;direction:ltr}
@@ -3643,14 +3653,13 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
     <button type="button" class="aiIco" id="aiClose" aria-label="Close">✕</button>
     <button type="button" class="aiIco" id="aiClear" aria-label="New chat">↻</button>
     <div class="t"><b id="aiTitle"></b><small id="aiSub"></small></div>
-    <button type="button" class="aiIco" id="aiLang" aria-label="Language"></button>
   </div>
   <section id="aiDaily" aria-label="Daily Islamic questions">
     <div id="aiDailyTitle"></div>
     <div id="aiDailyChips"></div>
   </section>
   <div id="aiLog"></div>
-  <div id="aiBar"><div id="aiRow"><textarea id="aiText" rows="1" maxlength="600" dir="auto"></textarea><button type="button" id="aiSend" aria-label="Send">➤</button></div><div id="aiNote"></div></div>
+  <div id="aiBar"><div id="aiRow"><textarea id="aiText" rows="1" maxlength="600" dir="auto"></textarea><button type="button" class="aiVoiceBtn" id="aiMic" aria-label="Voice question" title="Voice question">🎙</button><button type="button" id="aiSend" aria-label="Send">➤</button></div><div id="aiNote"></div></div>
 </div>
 <script id="ai-chat">
 (function(){
@@ -3658,83 +3667,176 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
   const AI_URL='https://sadda-e-hussain.mhcheena786.workers.dev/';
   const $=id=>document.getElementById(id), history=[];
   const T={
-    ur:{dir:'rtl',btn:'EN',title:'اسلامی سوال و جواب',sub:'تمام اسلامی مکاتب • AI',hello:'السلام علیکم',intro:'قرآن، حدیث، تاریخ، فقہ اور تمام اسلامی موضوعات پر سوال پوچھیں۔',ph:'اپنا سوال لکھیں…',stage:['سوال بھیجا جا رہا ہے…','جواب تیار ہو رہا ہے…','تھوڑا سا انتظار…'],note:'AI غلطی کر سکتا ہے، شرعی مسئلہ اپنے مرجع یا عالم سے تصدیق کریں۔',copy:'کاپی',retry:'↻ دوبارہ کوشش کریں',copied:'کاپی ہو گیا',
+    ur:{dir:'rtl',title:'اسلامی سوال و جواب',sub:'تمام اسلامی مکاتب • AI',hello:'السلام علیکم',intro:'قرآن، حدیث، تاریخ، فقہ اور تمام اسلامی موضوعات پر سوال پوچھیں۔',ph:'اپنا سوال لکھیں…',stage:['سوال بھیجا جا رہا ہے…','جواب تیار ہو رہا ہے…','تھوڑا سا انتظار…'],note:'AI غلطی کر سکتا ہے، شرعی مسئلہ اپنے مرجع یا عالم سے تصدیق کریں۔',listening:'آپ بول سکتے ہیں…',voiceUnsupported:'اس براؤزر میں وائس ان پٹ دستیاب نہیں؛ Chrome یا Android ایپ استعمال کریں۔',voiceError:'آواز سمجھ نہیں آئی؛ مائیک کی اجازت اور انٹرنیٹ چیک کریں۔',speak:'جواب سنیں',copy:'کاپی',retry:'↻ دوبارہ کوشش کریں',copied:'کاپی ہو گیا',
       dailyTitle:'آج کے اسلامی سوالات',
-      refTitle:'حوالہ / ماخذ',refSource:'کتاب / ماخذ',refAuthor:'مصنف',refLocator:'آیت / حدیث / مقام',refSchool:'فقہی مکتب',refAttribution:'فتویٰ / عالم',refNarrator:'راوی',refGrading:'درجۂ روایت',refNote:'وضاحت',refVerify:'یہ AI کے فراہم کردہ حوالے ہیں؛ اصل کتاب یا سرکاری ماخذ سے تصدیق کریں۔',refMissing:'اس جواب کے لیے کوئی خاص حوالہ یقین کے ساتھ شناخت نہیں ہو سکا۔ اہم بات اصل کتاب یا مستند عالم سے تصدیق کریں۔',
-      err:{setup:'سرور کا سیٹ اپ مکمل نہیں (LIMIT یا API key)۔',key:'سرور کی API key درست نہیں۔',credit:'AI اکاؤنٹ میں credit ختم ہے۔',model:'AI ماڈل دستیاب نہیں۔',busy:'سرور مصروف ہے، ذرا دیر بعد پوچھیں۔',limit:'آج کے سوالوں کی حد پوری ہو گئی۔',input:'سوال مختصر لکھیں۔',net:'سرور تک رابطہ نہیں ہو سکا۔ انٹرنیٹ چیک کریں۔',other:'ابھی جواب نہیں مل سکا۔',apk:'AI کے لیے ایپ کا نیا ورژن (APK) انسٹال کریں۔',crash:'سرور تک رسائی ہے مگر سوال کا جواب نہیں بن سکا۔'}},
-    en:{dir:'ltr',btn:'اردو',title:'Islamic Q&A',sub:'All Islamic traditions • AI',hello:'Assalamu Alaikum',intro:'Ask about the Quran, Hadith, Islamic history, Fiqh and more.',ph:'Type your question…',stage:['Sending your question…','Preparing the answer…','Almost there…'],note:'AI can make mistakes. Confirm religious rulings with your marja or a scholar.',copy:'Copy',retry:'↻ Try again',copied:'Copied',
+      refTitle:'حوالہ / ماخذ',refSource:'کتاب / ماخذ',refAuthor:'مصنف',refLocator:'آیت / حدیث / مقام',refSchool:'فقہی مکتب',refAttribution:'فتویٰ / عالم',refNarrator:'راوی',refGrading:'درجۂ روایت',refNote:'وضاحت',refVerify:'یہ AI کے فراہم کردہ حوالے ہیں؛ اصل کتاب یا سرکاری ماخذ سے تصدیق کریں۔',refMissing:'مستند حوالہ یقین سے شناخت نہیں ہو سکا۔',
+      voiceQuestion:'آواز سے سوال پوچھیں',stopVoice:'سننا بند کریں',err:{setup:'Cloudflare AI یا LIMIT binding کا سیٹ اپ مکمل نہیں۔',key:'سرور کی API key درست نہیں۔',credit:'AI اکاؤنٹ میں credit ختم ہے۔',model:'AI ماڈل دستیاب نہیں۔',busy:'سرور مصروف ہے، ذرا دیر بعد پوچھیں۔',limit:'آج کے سوالوں کی حد پوری ہو گئی۔',input:'سوال مختصر لکھیں۔',net:'سرور تک رابطہ نہیں ہو سکا۔ انٹرنیٹ چیک کریں۔',other:'ابھی جواب نہیں مل سکا۔',apk:'AI کے لیے ایپ کا نیا ورژن (APK) انسٹال کریں۔',crash:'سرور تک رسائی ہے مگر سوال کا جواب نہیں بن سکا۔'}},
+    en:{dir:'ltr',title:'Islamic Q&A',sub:'All Islamic traditions • AI',hello:'Assalamu Alaikum',intro:'Ask about the Quran, Hadith, Islamic history, Fiqh and more.',ph:'Type your question…',stage:['Sending your question…','Preparing the answer…','Almost there…'],note:'AI can make mistakes. Confirm religious rulings with a qualified scholar.',listening:'Listening… speak now',voiceUnsupported:'Voice input is not supported in this browser. Try Chrome or the Android app.',voiceError:'Could not recognize speech. Check microphone permission and internet.',speak:'Listen to answer',copy:'Copy',retry:'↻ Try again',copied:'Copied',
       dailyTitle:"Today's Islamic questions",
-      refTitle:'References / Sources',refSource:'Book / source',refAuthor:'Author',refLocator:'Verse / hadith / location',refSchool:'School',refAttribution:'Fatwa / scholar',refNarrator:'Narrator',refGrading:'Hadith grading',refNote:'Note',refVerify:'These are AI-provided references; verify them against the original book or official source.',refMissing:'No specific source could be identified confidently for this answer. Verify important details with an original source or qualified scholar.',
-      err:{setup:'Server setup is incomplete (LIMIT or API key).',key:'The server API key is not valid.',credit:'The AI account is out of credit.',model:'The AI model is unavailable.',busy:'Server is busy, try again shortly.',limit:'Daily question limit reached.',input:'Please write a shorter question.',net:'Could not reach the server. Check your internet.',other:'Could not get an answer right now.',apk:'Please install the new app version (APK) to use AI.',crash:'The server is reachable but could not process the question.'}}
+      refTitle:'References / Sources',refSource:'Book / source',refAuthor:'Author',refLocator:'Verse / hadith / location',refSchool:'School',refAttribution:'Fatwa / scholar',refNarrator:'Narrator',refGrading:'Hadith grading',refNote:'Note',refVerify:'These are AI-provided references; verify them against the original book or official source.',refMissing:'No specific source could be identified confidently.',
+      voiceQuestion:'Ask by voice',stopVoice:'Stop listening',err:{setup:'Cloudflare AI or LIMIT binding is not configured.',key:'The server API key is not valid.',credit:'The AI account is out of credit.',model:'The AI model is unavailable.',busy:'Server is busy, try again shortly.',limit:'Daily question limit reached.',input:'Please write a shorter question.',net:'Could not reach the server. Check your internet.',other:'Could not get an answer right now.',apk:'Please install the new app version (APK) to use AI.',crash:'The server is reachable but could not process the question.'}}
   };
-  let lang='ur'; try{if(localStorage.getItem('xAiLang')==='en')lang='en'}catch(e){}
+  const T_EXTRA={
+    rm:{dir:'ltr',title:'Islami Sawal Jawab',sub:'Tamam Islami mauzuaat • AI',hello:'Assalam-o-Alaikum',intro:'Quran, Hadith, tareekh, fiqh aur tamam Islami mauzuaat par sawal poochhein.',ph:'Apna sawal likhein…',stage:['Sawal bheja ja raha hai…','Jawab tayyar ho raha hai…','Bas thora intezar…'],note:'AI se ghalti ho sakti hai. Sharai masail ki tasdeeq mustanad alim se karein.',copy:'Copy',retry:'↻ Dobara koshish karein',copied:'Copy ho gaya',dailyTitle:'Aaj ke Islami sawalat',refTitle:'Hawalay / Maakhaz',refSource:'Kitab / maakhaz',refAuthor:'Musannif',refLocator:'Ayat / Hadith / maqam',refSchool:'Fiqhi maktab',refAttribution:'Fatwa / alim',refNarrator:'Rawi',refGrading:'Riwayat ka darja',refNote:'Wazahat',refVerify:'Ye AI ke diye huay hawalay hain; asal kitab ya rasmi maakhaz se tasdeeq karein.',refMissing:'Mustanad hawala yaqeen se nahi mil saka.',listening:'Aap bol sakte hain…',voiceUnsupported:'Is browser mein voice input support nahi. Chrome ya Android app use karein.',voiceError:'Awaz samajh nahi aayi. Mic permission aur internet check karein.',speak:'Jawab sunain',voiceQuestion:'Awaz se sawal poochhein',stopVoice:'Sunna band karein',err:{setup:'Cloudflare AI ya LIMIT binding ka setup mukammal nahi.',key:'Server ki API key durust nahi.',credit:'AI account ke credits khatam hain.',model:'AI model available nahi.',busy:'Server masroof hai, thori dair baad koshish karein.',limit:'Aaj ki free sawalon ki limit poori ho gayi.',input:'Sawal mukhtasar likhein.',net:'Server se rabta nahi ho saka. Internet check karein.',other:'Abhi jawab nahi mil saka.',apk:'AI use karne ke liye app update karein.',crash:'Server tak rasai hai magar jawab tayyar nahi ho saka.'}},
+    ar:{dir:'rtl',title:'أسئلة وأجوبة إسلامية',sub:'مختلف المدارس الإسلامية • ذكاء اصطناعي',hello:'السلام عليكم',intro:'اسأل عن القرآن والحديث والسيرة والفقه والتاريخ الإسلامي.',ph:'اكتب سؤالك…',stage:['جارٍ إرسال السؤال…','جارٍ إعداد الإجابة…','يرجى الانتظار قليلاً…'],note:'قد يخطئ الذكاء الاصطناعي. تحقّق من الأحكام الشرعية لدى عالم موثوق.',copy:'نسخ',retry:'↻ إعادة المحاولة',copied:'تم النسخ',dailyTitle:'أسئلة إسلامية اليوم',refTitle:'المراجع والمصادر',refSource:'الكتاب / المصدر',refAuthor:'المؤلف',refLocator:'الآية / الحديث / الموضع',refSchool:'المذهب',refAttribution:'الفتوى / العالم',refNarrator:'الراوي',refGrading:'درجة الحديث',refNote:'ملاحظة',refVerify:'هذه مراجع اقترحها الذكاء الاصطناعي؛ يرجى التحقق من المصدر الأصلي.',refMissing:'لم يمكن تحديد مرجع موثوق بثقة.',listening:'تحدث الآن…',voiceUnsupported:'الإملاء الصوتي غير متاح في هذا المتصفح.',voiceError:'لم يتم التعرف على الصوت. تحقق من إذن الميكروفون والاتصال.',speak:'استمع إلى الإجابة',voiceQuestion:'اسأل بالصوت',stopVoice:'إيقاف الاستماع',err:{setup:'إعداد ربط Cloudflare AI أو LIMIT غير مكتمل.',key:'مفتاح الخادم غير صالح.',credit:'نفدت أرصدة الذكاء الاصطناعي.',model:'النموذج غير متاح.',busy:'الخادم مشغول، حاول بعد قليل.',limit:'تم بلوغ الحد اليومي للأسئلة.',input:'يرجى اختصار السؤال.',net:'تعذر الاتصال بالخادم.',other:'تعذر الحصول على إجابة الآن.',apk:'يرجى تحديث التطبيق.',crash:'الخادم متصل لكن تعذر إعداد الإجابة.'}}
+  };
+  // Select the complete UI text pack for the currently detected question language.
+  function pack(){ return T_EXTRA[lang] || T[lang] || T.ur; }
+  function detectLanguage(text){
+    const s=String(text||'').trim();
+    if(!s) return 'ur';
+    if(/[\u0600-\u06FF]/.test(s)){
+      // Urdu-specific letters and common Urdu words distinguish Urdu script from Arabic.
+      if(/[ٹڈڑںھہےچپژگڑںےۓ]/.test(s)||/(ہے|ہیں|کیا|کیسے|کیوں|اور|میں|مجھے|آپ|تم|کو|سے|کا|کی|کے|نہیں)/.test(s)) return 'ur';
+      return 'ar';
+    }
+    const words=(s.toLowerCase().match(/[a-z']+/g)||[]);
+    const strong=new Set(['kya','kia','hai','hain','kaise','kese','kesay','kahan','batao','btao','batayein','bataein','mujhe','mujy','mujhy','aap','ap','mein','main','kyun','kion','kab','kitna','kitni','chahiye','chahye','nahin','nahi','tareeqa','tarika','sahi','samjhao','samjhayen','samjhaein','karna','karo','karein','krna','kr','raha','rha','rhi','rhe','hoon','hun','hu','mera','meri','mere','ham','hum','apka','apni','apne','konsa','konsi','konse','kis','kisne','bary','bara','bohat','zyada','fazilat','maqsad','matlab','muqaddas','riwayat','rawayat','masla','masail','ahkaam','ahkam','wuzu','wudhu','namaz','roza','rozay','dua','duain','sawal','jawab']);
+    const weak=new Set(['ka','ki','ke','ko','se','par','aur','tha','thi','wala','wali','wale','mein']);
+    const strongHits=words.filter(w=>strong.has(w)).length;
+    const weakHits=words.filter(w=>weak.has(w)).length;
+    const romanCore=new Set(['kya','kia','hai','hain','kaise','kese','kesay','kahan','batao','btao','batayein','bataein','mujhe','mujy','mujhy','aap','ap','mein','kyun','kion','kab','kitna','kitni','chahiye','chahye','nahin','nahi','tareeqa','tarika','sahi','samjhao','samjhayen','samjhaein','karna','karo','karein','krna','raha','rha','rhi','rhe','hoon','hun','hu','mera','meri','mere','ham','hum','apka','apni','apne','konsa','konsi','konse','kis','kisne','bary','bara','bohat','zyada','fazilat','maqsad','matlab','muqaddas','riwayat','rawayat','masla','masail','ahkaam','ahkam','sawal','jawab']);
+    const romanCoreHits=words.filter(w=>romanCore.has(w)).length;
+    const englishWords=new Set(['what','who','where','when','why','how','is','are','was','were','the','this','that','these','those','please','tell','explain','about','can','could','would','should','does','do','did','me','you','your','my','and','with','for','from','in','on','of','to']);
+    const englishHits=words.filter(w=>englishWords.has(w)).length;
+    if(englishHits>=2 && romanCoreHits===0) return 'en';
+    if(strongHits>=1 || (weakHits>=1 && words.length>=3) || (weakHits>=2 && words.length>=2)) return 'rm';
+    return 'en';
+  }
+  function initialLanguage(){
+    try{const saved=localStorage.getItem('xAiLastLanguage');if(['ur','rm','en','ar'].includes(saved))return saved}catch(e){}
+    const locale=String(navigator.language||'').toLowerCase();
+    if(locale.startsWith('ar'))return 'ar';
+    if(locale.startsWith('en'))return 'en';
+    if(locale.startsWith('ur'))return 'ur';
+    return 'ur';
+  }
+  let lang=initialLanguage(), hasQuestionLanguage=false;
   let busy=false, gen=0;
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   const log=$('aiLog'), input=$('aiText');
   // Har local calendar day ke liye 3 naye sample sawalat. Koi API call nahi hoti.
   const dailyQuestionBank=[
-    {ur:'حدیثِ کساء کی فضیلت کیا ہے؟',en:'What is the significance of Hadith al-Kisa?'},
-    {ur:'وضو کرنے کا درست طریقہ کیا ہے؟',en:'What is the correct way to perform wudu?'},
-    {ur:'حضرت عباسؑ کی زندگی اور قربانی کے بارے میں بتائیں۔',en:'Who was Hazrat Abbas (a.s.) and what was his role at Karbala?'},
-    {ur:'قرآنِ مجید کی پہلی وحی کہاں نازل ہوئی؟',en:'Where was the first revelation of the Quran received?'},
-    {ur:'نماز کی اہمیت اور اس کی بنیادی شرائط کیا ہیں؟',en:'Why is salah important and what are its basic conditions?'},
-    {ur:'روزے کے بنیادی احکام کیا ہیں؟',en:'What are the basic rules of fasting in Islam?'},
-    {ur:'رسول اللہ ﷺ کی سیرت سے ہمیں کیا سبق ملتا ہے؟',en:'What lessons can we learn from the life of Prophet Muhammad (peace be upon him)?'},
-    {ur:'سورۃ الفاتحہ کا آسان مفہوم سمجھائیں۔',en:'Explain the meaning of Surah al-Fatiha in simple words.'},
-    {ur:'زکوٰۃ کن لوگوں کو دی جا سکتی ہے؟',en:'Who is eligible to receive zakat?'},
-    {ur:'حج کے اہم ارکان کون سے ہیں؟',en:'What are the main pillars of Hajj?'},
-    {ur:'غزوۂ بدر کا پس منظر اور اہم نتائج کیا تھے؟',en:'What led to the Battle of Badr and what were its main outcomes?'},
-    {ur:'امام حسنؑ کے صلح کے فیصلے کا تاریخی پس منظر کیا تھا؟',en:'What was the historical context of Imam Hasan’s (a.s.) peace treaty?'},
-    {ur:'حضرت خدیجہؑ کی اسلامی تاریخ میں کیا خدمات ہیں؟',en:'What were Lady Khadija’s contributions to early Islam?'},
-    {ur:'اہلِ بیتؑ سے محبت کا اسلامی تصور کیا ہے؟',en:'What does love and respect for the Ahl al-Bayt mean in Islam?'},
-    {ur:'صحابہ کرام کے بارے میں مختلف اسلامی مکاتب کا نقطۂ نظر کیا ہے؟',en:'How do different Islamic traditions view the Companions?'},
-    {ur:'حنفی اور جعفری فقہ میں وضو کے طریقے کا بنیادی فرق کیا ہے؟',en:'What are the main differences between Hanafi and Ja‘fari wudu?'},
-    {ur:'نماز میں خشوع و خضوع کیسے پیدا کیا جا سکتا ہے؟',en:'How can a person develop humility and focus in prayer?'},
-    {ur:'غیبت اور بہتان میں کیا فرق ہے؟',en:'What is the difference between backbiting and slander?'},
-    {ur:'والدین کے حقوق قرآن و حدیث کی روشنی میں کیا ہیں؟',en:'What are parents’ rights according to the Quran and Hadith?'},
-    {ur:'اسلام میں پڑوسیوں کے کیا حقوق بیان ہوئے ہیں؟',en:'What rights do neighbors have in Islam?'},
-    {ur:'توبہ کی شرائط کیا ہیں اور سچی توبہ کیسے کی جاتی ہے؟',en:'What are the conditions of repentance in Islam?'},
-    {ur:'دعا کی قبولیت کے آداب کیا ہیں؟',en:'What are the etiquettes of making dua?'},
-    {ur:'آیت الکرسی کا پیغام اور فضیلت کیا ہے؟',en:'What is the message and significance of Ayat al-Kursi?'},
-    {ur:'سورۃ الاخلاص میں توحید کا کیا بیان ہے؟',en:'How does Surah al-Ikhlas explain the oneness of God?'},
-    {ur:'شبِ قدر کی اہمیت اور اعمال کیا ہیں؟',en:'What is the significance of Laylat al-Qadr and its recommended worship?'},
-    {ur:'عاشورا کے واقعے سے کیا اخلاقی سبق ملتے ہیں؟',en:'What moral lessons are drawn from the events of Ashura?'},
-    {ur:'اسلامی تعلیمات میں عدل و انصاف کی کیا اہمیت ہے؟',en:'Why are justice and fairness important in Islamic teachings?'},
-    {ur:'حلال رزق کمانے کے بارے میں اسلام کیا رہنمائی دیتا ہے؟',en:'What guidance does Islam give about earning a lawful livelihood?'},
-    {ur:'اسلامی مالی معاملات میں سود سے کیا مراد ہے؟',en:'What does riba mean in Islamic financial teachings?'},
-    {ur:'مختلف اسلامی مکاتب میں اذان کے الفاظ میں کیا فرق پایا جاتا ہے؟',en:'How do the words of the adhan differ among Islamic traditions?'},
-    {ur:'نمازِ مسافر کے احکام مختلف فقہی مکاتب میں کیسے بیان ہوتے ہیں؟',en:'How do different schools of Islamic law explain the traveler’s prayer?'},
-    {ur:'حضرت مریمؑ کا قرآنِ مجید میں کیا مقام ہے؟',en:'What place does Maryam (Mary) hold in the Quran?'},
-    {ur:'حضرت موسیٰؑ اور فرعون کا واقعہ کیا سبق دیتا ہے؟',en:'What lessons come from the story of Prophet Musa and Pharaoh?'},
-    {ur:'اسلام میں علم حاصل کرنے کی کیا فضیلت ہے؟',en:'What is the value of seeking knowledge in Islam?'},
-    {ur:'مسجد کے آداب اور صفائی کی اہمیت کیا ہے؟',en:'What are the etiquettes of a mosque and why is cleanliness important?'},
-    {ur:'نمازِ جنازہ کا طریقہ کیا ہے؟',en:'How is the Islamic funeral prayer performed?'},
-    {ur:'اسلام میں نکاح کے مقاصد اور حقوق کیا ہیں؟',en:'What are the purposes of marriage and spouses’ rights in Islam?'},
-    {ur:'وراثت کی تقسیم کے بنیادی اسلامی اصول کیا ہیں؟',en:'What are the basic Islamic principles of inheritance?'},
-    {ur:'شبِ جمعہ کی دعا اور عبادت کی کیا اہمیت ہے؟',en:'What is the significance of worship and dua on Thursday night?'},
-    {ur:'امام ابو حنیفہؒ اور امام جعفر صادقؑ کے علمی کردار کا تعارف دیں۔',en:'Introduce the scholarly contributions of Imam Abu Hanifa and Imam Ja‘far al-Sadiq.'}
+    {"ur": "حدیثِ کساء کی فضیلت کیا ہے؟", "en": "What is the significance of Hadith al-Kisa?", "rm": "Hadith-e-Kisa ki fazilat kya hai?", "ar": "ما فضل حديث الكساء؟"},
+    {"ur": "وضو کرنے کا درست طریقہ کیا ہے؟", "en": "What is the correct way to perform wudu?", "rm": "Wuzu karne ka durust tareeqa kya hai?", "ar": "ما الطريقة الصحيحة للوضوء؟"},
+    {"ur": "حضرت عباسؑ کی زندگی اور قربانی کے بارے میں بتائیں۔", "en": "Who was Hazrat Abbas (a.s.) and what was his role at Karbala?", "rm": "Hazrat Abbas (a.s.) ki zindagi aur qurbani ke bare mein batayein.", "ar": "من هو حضرة العباس عليه السلام، وما دوره وتضحيته في كربلاء؟"},
+    {"ur": "قرآنِ مجید کی پہلی وحی کہاں نازل ہوئی؟", "en": "Where was the first revelation of the Quran received?", "rm": "Quran-e-Majeed ki pehli wahi kahan nazil hui?", "ar": "أين نزل أول وحي من القرآن الكريم؟"},
+    {"ur": "نماز کی اہمیت اور اس کی بنیادی شرائط کیا ہیں؟", "en": "Why is salah important and what are its basic conditions?", "rm": "Namaz ki ahmiyat aur is ki bunyadi sharaait kya hain?", "ar": "ما أهمية الصلاة وما شروطها الأساسية؟"},
+    {"ur": "روزے کے بنیادی احکام کیا ہیں؟", "en": "What are the basic rules of fasting in Islam?", "rm": "Rozay ke bunyadi ahkaam kya hain?", "ar": "ما الأحكام الأساسية للصيام؟"},
+    {"ur": "رسول اللہ ﷺ کی سیرت سے ہمیں کیا سبق ملتا ہے؟", "en": "What lessons can we learn from the life of Prophet Muhammad (peace be upon him)?", "rm": "Rasool Allah (s.a.w.) ki seerat se hamein kya sabaq milta hai?", "ar": "ما الدروس التي نتعلمها من سيرة رسول الله صلى الله عليه وآله وسلم؟"},
+    {"ur": "سورۃ الفاتحہ کا آسان مفہوم سمجھائیں۔", "en": "Explain the meaning of Surah al-Fatiha in simple words.", "rm": "Surah Al-Fatiha ka asaan mafhoom samjhayen.", "ar": "اشرحوا معنى سورة الفاتحة بأسلوب مبسط."},
+    {"ur": "زکوٰۃ کن لوگوں کو دی جا سکتی ہے؟", "en": "Who is eligible to receive zakat?", "rm": "Zakat kin logon ko di ja sakti hai?", "ar": "لمن يجوز إعطاء الزكاة؟"},
+    {"ur": "حج کے اہم ارکان کون سے ہیں؟", "en": "What are the main pillars of Hajj?", "rm": "Hajj ke aham arkaan kaun se hain?", "ar": "ما أركان الحج الأساسية؟"},
+    {"ur": "غزوۂ بدر کا پس منظر اور اہم نتائج کیا تھے؟", "en": "What led to the Battle of Badr and what were its main outcomes?", "rm": "Ghazwa-e-Badr ka pas-e-manzar aur aham nataij kya thay?", "ar": "ما خلفية غزوة بدر وما أبرز نتائجها؟"},
+    {"ur": "امام حسنؑ کے صلح کے فیصلے کا تاریخی پس منظر کیا تھا؟", "en": "What was the historical context of Imam Hasan’s (a.s.) peace treaty?", "rm": "Imam Hasan (a.s.) ke sulah ke faislay ka tareekhi pas-e-manzar kya tha?", "ar": "ما الخلفية التاريخية لقرار الصلح الذي اتخذه الإمام الحسن عليه السلام؟"},
+    {"ur": "حضرت خدیجہؑ کی اسلامی تاریخ میں کیا خدمات ہیں؟", "en": "What were Lady Khadija’s contributions to early Islam?", "rm": "Hazrat Khadija (s.a.) ki Islami tareekh mein kya khidmaat hain?", "ar": "ما إسهامات السيدة خديجة في تاريخ الإسلام؟"},
+    {"ur": "اہلِ بیتؑ سے محبت کا اسلامی تصور کیا ہے؟", "en": "What does love and respect for the Ahl al-Bayt mean in Islam?", "rm": "Ahl-e-Bayt se mohabbat ka Islami tasawwur kya hai?", "ar": "ما مفهوم محبة أهل البيت في الإسلام؟"},
+    {"ur": "صحابہ کرام کے بارے میں مختلف اسلامی مکاتب کا نقطۂ نظر کیا ہے؟", "en": "How do different Islamic traditions view the Companions?", "rm": "Sahaba-e-Kiram ke bare mein mukhtalif Islami makaatib ka nuqta-e-nazar kya hai?", "ar": "كيف تنظر المدارس الإسلامية المختلفة إلى الصحابة؟"},
+    {"ur": "حنفی اور جعفری فقہ میں وضو کے طریقے کا بنیادی فرق کیا ہے؟", "en": "What are the main differences between Hanafi and Ja‘fari wudu?", "rm": "Hanafi aur Ja’fari fiqh mein wuzu ke tareeqay ka bunyadi farq kya hai?", "ar": "ما أبرز الفروق بين الوضوء عند المذهب الحنفي والمذهب الجعفري؟"},
+    {"ur": "نماز میں خشوع و خضوع کیسے پیدا کیا جا سکتا ہے؟", "en": "How can a person develop humility and focus in prayer?", "rm": "Namaz mein khushu-o-khuzu kaise paida kiya ja sakta hai?", "ar": "كيف يمكن للمصلي أن يحقق الخشوع في الصلاة؟"},
+    {"ur": "غیبت اور بہتان میں کیا فرق ہے؟", "en": "What is the difference between backbiting and slander?", "rm": "Gheebat aur bohtan mein kya farq hai?", "ar": "ما الفرق بين الغيبة والبهتان؟"},
+    {"ur": "والدین کے حقوق قرآن و حدیث کی روشنی میں کیا ہیں؟", "en": "What are parents’ rights according to the Quran and Hadith?", "rm": "Walidain ke huqooq Quran-o-Hadith ki roshni mein kya hain?", "ar": "ما حقوق الوالدين في ضوء القرآن والحديث؟"},
+    {"ur": "اسلام میں پڑوسیوں کے کیا حقوق بیان ہوئے ہیں؟", "en": "What rights do neighbors have in Islam?", "rm": "Islam mein parosiyon ke kya huqooq bayan hue hain?", "ar": "ما حقوق الجيران في التعاليم الإسلامية؟"},
+    {"ur": "توبہ کی شرائط کیا ہیں اور سچی توبہ کیسے کی جاتی ہے؟", "en": "What are the conditions of repentance in Islam?", "rm": "Tauba ki sharaait kya hain aur sachi tauba kaise ki jati hai?", "ar": "ما شروط التوبة وكيف تكون التوبة الصادقة؟"},
+    {"ur": "دعا کی قبولیت کے آداب کیا ہیں؟", "en": "What are the etiquettes of making dua?", "rm": "Dua ki qabooliyat ke adaab kya hain?", "ar": "ما آداب الدعاء وأسباب قبوله؟"},
+    {"ur": "آیت الکرسی کا پیغام اور فضیلت کیا ہے؟", "en": "What is the message and significance of Ayat al-Kursi?", "rm": "Ayat-ul-Kursi ka paigham aur fazilat kya hai?", "ar": "ما رسالة آية الكرسي وفضلها؟"},
+    {"ur": "سورۃ الاخلاص میں توحید کا کیا بیان ہے؟", "en": "How does Surah al-Ikhlas explain the oneness of God?", "rm": "Surah Al-Ikhlas mein Tauheed ka kya bayan hai?", "ar": "كيف تعرض سورة الإخلاص مفهوم التوحيد؟"},
+    {"ur": "شبِ قدر کی اہمیت اور اعمال کیا ہیں؟", "en": "What is the significance of Laylat al-Qadr and its recommended worship?", "rm": "Shab-e-Qadr ki ahmiyat aur aamaal kya hain?", "ar": "ما أهمية ليلة القدر وما الأعمال المستحبة فيها؟"},
+    {"ur": "عاشورا کے واقعے سے کیا اخلاقی سبق ملتے ہیں؟", "en": "What moral lessons are drawn from the events of Ashura?", "rm": "Ashura ke waqia se kya ikhlaqi sabaq milte hain?", "ar": "ما الدروس الأخلاقية المستفادة من واقعة عاشوراء؟"},
+    {"ur": "اسلامی تعلیمات میں عدل و انصاف کی کیا اہمیت ہے؟", "en": "Why are justice and fairness important in Islamic teachings?", "rm": "Islami taleemat mein adl-o-insaf ki kya ahmiyat hai?", "ar": "ما أهمية العدل والإنصاف في التعاليم الإسلامية؟"},
+    {"ur": "حلال رزق کمانے کے بارے میں اسلام کیا رہنمائی دیتا ہے؟", "en": "What guidance does Islam give about earning a lawful livelihood?", "rm": "Halal rizq kamane ke bare mein Islam kya rehnumai deta hai?", "ar": "ما إرشادات الإسلام بشأن كسب الرزق الحلال؟"},
+    {"ur": "اسلامی مالی معاملات میں سود سے کیا مراد ہے؟", "en": "What does riba mean in Islamic financial teachings?", "rm": "Islami mali muamlaat mein sood se kya murad hai?", "ar": "ما المقصود بالربا في المعاملات المالية الإسلامية؟"},
+    {"ur": "مختلف اسلامی مکاتب میں اذان کے الفاظ میں کیا فرق پایا جاتا ہے؟", "en": "How do the words of the adhan differ among Islamic traditions?", "rm": "Mukhtalif Islami makaatib mein azaan ke alfaaz mein kya farq paya jata hai?", "ar": "ما الاختلافات في ألفاظ الأذان بين المدارس الإسلامية؟"},
+    {"ur": "نمازِ مسافر کے احکام مختلف فقہی مکاتب میں کیسے بیان ہوتے ہیں؟", "en": "How do different schools of Islamic law explain the traveler’s prayer?", "rm": "Namaz-e-musafir ke ahkaam mukhtalif fiqhi makaatib mein kaise bayan hote hain?", "ar": "كيف تشرح المذاهب الفقهية المختلفة صلاة المسافر؟"},
+    {"ur": "حضرت مریمؑ کا قرآنِ مجید میں کیا مقام ہے؟", "en": "What place does Maryam (Mary) hold in the Quran?", "rm": "Hazrat Maryam (s.a.) ka Quran-e-Majeed mein kya maqam hai?", "ar": "ما مكانة السيدة مريم في القرآن الكريم؟"},
+    {"ur": "حضرت موسیٰؑ اور فرعون کا واقعہ کیا سبق دیتا ہے؟", "en": "What lessons come from the story of Prophet Musa and Pharaoh?", "rm": "Hazrat Musa (a.s.) aur Firoun ka waqia kya sabaq deta hai?", "ar": "ما الدروس المستفادة من قصة النبي موسى وفرعون؟"},
+    {"ur": "اسلام میں علم حاصل کرنے کی کیا فضیلت ہے؟", "en": "What is the value of seeking knowledge in Islam?", "rm": "Islam mein ilm hasil karne ki kya fazilat hai?", "ar": "ما فضل طلب العلم في الإسلام؟"},
+    {"ur": "مسجد کے آداب اور صفائی کی اہمیت کیا ہے؟", "en": "What are the etiquettes of a mosque and why is cleanliness important?", "rm": "Masjid ke adaab aur safai ki ahmiyat kya hai?", "ar": "ما آداب المسجد وما أهمية النظافة فيه؟"},
+    {"ur": "نمازِ جنازہ کا طریقہ کیا ہے؟", "en": "How is the Islamic funeral prayer performed?", "rm": "Namaz-e-Janaza ka tareeqa kya hai?", "ar": "ما كيفية أداء صلاة الجنازة؟"},
+    {"ur": "اسلام میں نکاح کے مقاصد اور حقوق کیا ہیں؟", "en": "What are the purposes of marriage and spouses’ rights in Islam?", "rm": "Islam mein nikah ke maqasid aur huqooq kya hain?", "ar": "ما مقاصد الزواج وحقوق الزوجين في الإسلام؟"},
+    {"ur": "وراثت کی تقسیم کے بنیادی اسلامی اصول کیا ہیں؟", "en": "What are the basic Islamic principles of inheritance?", "rm": "Wirasat ki taqseem ke bunyadi Islami usool kya hain?", "ar": "ما المبادئ الأساسية لتقسيم الميراث في الإسلام؟"},
+    {"ur": "شبِ جمعہ کی دعا اور عبادت کی کیا اہمیت ہے؟", "en": "What is the significance of worship and dua on Thursday night?", "rm": "Shab-e-Juma ki dua aur ibadat ki kya ahmiyat hai?", "ar": "ما أهمية الدعاء والعبادة في ليلة الجمعة؟"},
+    {"ur": "امام ابو حنیفہؒ اور امام جعفر صادقؑ کے علمی کردار کا تعارف دیں۔", "en": "Introduce the scholarly contributions of Imam Abu Hanifa and Imam Ja‘far al-Sadiq.", "rm": "Imam Abu Hanifa aur Imam Ja’far Sadiq ke ilmi kirdar ka taaruf dein.", "ar": "عرّفوا بالدور العلمي للإمامين أبي حنيفة وجعفر الصادق."}
   ];
   function dailyQuestions(){
     const d=new Date();
     const dayNumber=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
     const start=((dayNumber%dailyQuestionBank.length)*3)%dailyQuestionBank.length;
-    return [0,1,2].map(i=>{const x=dailyQuestionBank[(start+i)%dailyQuestionBank.length];return lang==='en'?x.en:x.ur});
+    return [0,1,2].map(i=>{const x=dailyQuestionBank[(start+i)%dailyQuestionBank.length];return x[lang]||x.ur});
   }
   function renderDailyQuestions(){
     const title=$('aiDailyTitle'), chips=$('aiDailyChips'); if(!title||!chips)return;
-    title.textContent=T[lang].dailyTitle; title.dir=T[lang].dir; chips.replaceChildren();
+    title.textContent=pack().dailyTitle; title.dir=pack().dir; chips.replaceChildren();
     dailyQuestions().forEach(q=>{const b=el('button','aiDailyChip',q);b.type='button';b.dir='auto';b.onclick=()=>{input.value=q;send()};chips.append(b)});
-    $('aiDaily').dir=T[lang].dir;
+    $('aiDaily').dir=pack().dir;
   }
   const bottom=()=>{log.scrollTop=log.scrollHeight};
+  let recognition=null, listening=false, voiceAutoSpeakNext=false;
+  function languageTagFor(text){const detected=detectLanguage(text);return detected==='ar'?'ar-SA':detected==='en'?'en-US':'ur-PK'}
+  function setListening(on){listening=!!on;const mic=$('aiMic'),t=pack();if(mic){mic.classList.toggle('listening',listening);mic.textContent=listening?'■':'🎙';mic.setAttribute('aria-label',listening?t.stopVoice:t.voiceQuestion);mic.title=listening?t.stopVoice:t.voiceQuestion}if(listening)$('aiNote').textContent=t.listening;else $('aiNote').textContent=t.note}
+  function stopVoiceInput(){try{if(recognition)recognition.stop()}catch(e){}try{if(window.Android&&window.Android.stopVoiceInput)window.Android.stopVoiceInput()}catch(e){}setListening(false)}
+  function showVoiceError(){setListening(false);$('aiNote').textContent=pack().voiceError;setTimeout(()=>{$('aiNote').textContent=pack().note},4500)}
+  function useVoiceTranscript(text){const value=String(text||'').trim();setListening(false);if(!value){showVoiceError();return}input.value=value;lang=detectLanguage(value);hasQuestionLanguage=true;try{localStorage.setItem('xAiLastLanguage',lang)}catch(e){}paint();voiceAutoSpeakNext=true;send()}
+  window.onNativeVoiceResult=useVoiceTranscript;
+  window.onNativeVoiceError=function(){showVoiceError()};
+  let pendingSpeechText='';
+  function splitSpeechText(text,maxLength){
+    const value=String(text||'').trim(),out=[];let start=0;maxLength=maxLength||2200;
+    while(start<value.length){
+      let end=Math.min(start+maxLength,value.length);
+      if(end<value.length){
+        const part=value.slice(start,end);let cut=-1;
+        for(const mark of ['۔','؟','!','?','\n','.',';','،',',']) cut=Math.max(cut,part.lastIndexOf(mark));
+        if(cut>=Math.floor(maxLength*0.55)) end=start+cut+1;
+        else {const space=part.lastIndexOf(' ');if(space>Math.floor(maxLength*0.45))end=start+space;}
+      }
+      if(end<=start)end=Math.min(start+maxLength,value.length);
+      out.push(value.slice(start,end).trim());
+      start=end;while(start<value.length&&/\s/.test(value[start]))start++;
+    }
+    return out.filter(Boolean);
+  }
+  function browserSpeakText(text,tag){
+    const synth=window.speechSynthesis,Utter=window.SpeechSynthesisUtterance;
+    if(!synth||!Utter){$('aiNote').textContent=pack().voiceUnsupported;return}
+    try{const chunks=splitSpeechText(text,2200);synth.cancel();chunks.forEach(part=>{const u=new Utter(part);u.lang=tag;u.rate=0.95;synth.speak(u)})}catch(e){$('aiNote').textContent=pack().voiceError}
+  }
+  window.onNativeTtsStarted=function(){pendingSpeechText=''};
+  window.onNativeTtsError=function(){const text=pendingSpeechText;pendingSpeechText='';if(text)browserSpeakText(text,languageTagFor(text))};
+  function startVoiceInput(){
+    if(busy)return;
+    if(listening){stopVoiceInput();return}
+    setListening(true);
+    const speechLang=hasQuestionLanguage?(lang==='en'?'en-US':lang==='ar'?'ar-SA':'ur-PK'):'';
+    if(window.Android&&typeof window.Android.startVoiceInput==='function'){
+      try{window.Android.startVoiceInput(speechLang);return}catch(e){}
+    }
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){setListening(false);$('aiNote').textContent=pack().voiceUnsupported;setTimeout(()=>{$('aiNote').textContent=pack().note},5000);return}
+    try{
+      recognition=new SR();recognition.lang=speechLang||(navigator.language||'ur-PK');recognition.interimResults=false;recognition.continuous=false;recognition.maxAlternatives=1;
+      recognition.onresult=e=>{const result=e.results&&e.results[0]&&e.results[0][0];useVoiceTranscript(result&&result.transcript||'')};
+      recognition.onerror=()=>showVoiceError();recognition.onend=()=>{if(listening)setListening(false)};recognition.start();
+    }catch(e){showVoiceError()}
+  }
+  function speakText(text){
+    const value=String(text||'').trim();if(!value)return;
+    const tag=languageTagFor(value);
+    if(window.Android&&typeof window.Android.speakText==='function'){
+      pendingSpeechText=value;
+      try{window.Android.speakText(value,tag);return}catch(e){pendingSpeechText=''}
+    }
+    browserSpeakText(value,tag);
+  }
   function welcome(){
-    const t=T[lang], w=el('div','aiWelcome'); w.dir=t.dir;
+    const t=pack(), w=el('div','aiWelcome'); w.dir=t.dir;
     w.append(el('span','star','✦'),el('h3',null,t.hello),el('p',null,t.intro)); return w;
   }
   function paint(){
-    const t=T[lang];
-    $('aiTitle').textContent=t.title; $('aiSub').textContent=t.sub; $('aiLang').textContent=t.btn;
-    input.placeholder=t.ph; $('aiNote').textContent=t.note; $('aiNote').dir=t.dir;
+    const t=pack();
+    $('aiTitle').textContent=t.title; $('aiSub').textContent=t.sub; $('aiTitle').dir=t.dir; $('aiSub').dir=t.dir;
+    input.placeholder=t.ph; input.setAttribute('aria-label',t.ph); $('aiNote').textContent=t.note; $('aiNote').dir=t.dir;
+    $('aiMic').title=t.voiceQuestion; $('aiMic').setAttribute('aria-label',t.voiceQuestion);
     renderDailyQuestions();
     const w=log.querySelector('.aiWelcome'); if(w) w.replaceWith(welcome()); else if(!log.children.length) log.append(welcome());
   }
@@ -3743,44 +3845,56 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
   const store=()=>{try{localStorage.setItem('xAiChat',JSON.stringify(saved))}catch(e){}};
   function answer(text,references){
     const a=bubble(text);
-    const refs=Array.isArray(references)?references.filter(r=>r&&typeof r==='object'):[];
-    const block=el('section','aiRefs'); block.dir=T[lang].dir;
-    block.append(el('div','aiRefsTitle',T[lang].refTitle));
+    const refs=Array.isArray(references)?references.filter(r=>r&&typeof r==='object'):[ ];
     if(refs.length){
+      const block=el('details','aiRefs'); block.dir=pack().dir;
+      const preview=refs.slice(0,2).map(r=>{
+        const source=String(r.source||r.kind||'').trim();
+        const locator=String(r.locator||'').trim();
+        return [source,locator].filter(Boolean).join(' · ');
+      }).filter(Boolean).join(lang==='en'?', ':lang==='ar'?'، ':'؛ ');
+      const summary=el('summary',null,pack().refTitle+' ('+refs.length+')'+(preview?' — '+preview:''));
+      summary.title=preview||pack().refTitle;
+      block.append(summary);
+      const details=el('div','aiRefsDetails');
       refs.slice(0,5).forEach(r=>{
         const item=el('div','aiRefItem');
         const heading=[r.kind,r.source].filter(Boolean).join(' — ');
         if(heading)item.append(el('div','aiRefSource',heading));
         const fields=[
-          [T[lang].refAuthor,r.author],[T[lang].refLocator,r.locator],
-          [T[lang].refSchool,r.school],[T[lang].refAttribution,r.attribution],
-          [T[lang].refNarrator,r.narrator],[T[lang].refGrading,r.grading],
-          [T[lang].refNote,r.note]
+          [pack().refAuthor,r.author],[pack().refLocator,r.locator],
+          [pack().refSchool,r.school],[pack().refAttribution,r.attribution],
+          [pack().refNarrator,r.narrator],[pack().refGrading,r.grading],
+          [pack().refNote,r.note]
         ];
         fields.forEach(([label,value])=>{if(value){const line=el('div','aiRefMeta');line.textContent=label+': '+value;item.append(line)}});
-        block.append(item);
+        details.append(item);
       });
-      block.append(el('div','aiRefNotice',T[lang].refVerify));
+      details.append(el('div','aiRefNotice',pack().refVerify));
+      block.append(details); a.append(block);
     }else{
-      block.append(el('div','aiRefNotice',T[lang].refMissing));
+      const missing=el('div','aiRefsEmpty',pack().refTitle+': '+pack().refMissing);missing.dir=pack().dir;a.append(missing);
     }
-    a.append(block);
-    const c=el('button','aiCopy',T[lang].copy); c.type='button';
-    c.onclick=()=>{const x=el('textarea');x.value=text;document.body.append(x);x.select();if(document.execCommand('copy'))c.textContent=T[lang].copied;x.remove()};
-    a.append(c); return a;
+    const actions=el('div','aiMsgActions');
+    const listen=el('button','aiSpeak','🔊 '+(pack().speak||'Jawab sunain'));listen.type='button';listen.title=pack().speak||'Jawab sunain';listen.onclick=()=>speakText(text);
+    const c=el('button','aiCopy',pack().copy); c.type='button';
+    c.onclick=()=>{const x=el('textarea');x.value=text;document.body.append(x);x.select();if(document.execCommand('copy'))c.textContent=pack().copied;x.remove()};
+    actions.append(listen,c);a.append(actions); return a;
   }
   async function send(){
     const q=input.value.trim(); if(!q||busy) return;
+    lang=detectLanguage(q);hasQuestionLanguage=true;try{localStorage.setItem('xAiLastLanguage',lang)}catch(e){}paint();
+    const shouldSpeak=voiceAutoSpeakNext;voiceAutoSpeakNext=false;
     busy=true; $('aiSend').disabled=true; input.value='';
     const w=log.querySelector('.aiWelcome'); if(w) w.remove();
     log.querySelectorAll('.err').forEach(e=>e.remove());
     const mine=bubble(q,'me'), wait=bubble(''), my=gen;
-    wait.classList.add('aiLoad'); wait.dir=T[lang].dir;
+    wait.classList.add('aiLoad'); wait.dir=pack().dir;
     const row=el('div','row'), label=el('span'), pct=el('b'), track=el('div','bar'), fill=el('span');
     row.append(label,pct); track.append(fill); wait.append(row,track);
     let done=0; const step=()=>{done+=Math.max(.4,(94-done)*.04); done=Math.min(done,94);
       fill.style.width=done+'%'; pct.textContent=Math.round(done)+'%';
-      label.textContent=T[lang].stage[done<30?0:done<65?1:2]}; step(); const tick=setInterval(step,250); bottom();
+      label.textContent=pack().stage[done<30?0:done<65?1:2]}; step(); const tick=setInterval(step,250); bottom();
     const messages=[...history.slice(-4),{role:'user',content:q}];
     const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),45000);
     let data=null;
@@ -3789,11 +3903,11 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
     if(my!==gen) return;
     wait.remove();
     if(data&&data.answer){
-      const a=answer(data.answer,data.references); history.push({role:'user',content:q},{role:'assistant',content:data.answer.slice(0,6000)});
+      const a=answer(data.answer,data.references); if(shouldSpeak)speakText(data.answer); history.push({role:'user',content:q},{role:'assistant',content:data.answer.slice(0,6000)});
       saved.push({q,a:data.answer,r:Array.isArray(data.references)?data.references:[]}); saved=saved.slice(-20); store();
       a.scrollIntoView({block:'start'});
     }else{
-      const t=T[lang]; let msg=data?(t.err[data.code]||data.error||t.err.other):t.err.net;
+      const t=pack(); let msg=data?(t.err[data.code]||data.error||t.err.other):t.err.net;
       if(!data){
         if(window.Android&&!window.Android.aiAllowed) msg=t.err.apk;
         else { try{const g=await fetch(AI_URL,{cache:'no-store'}); await g.text(); msg=t.err.crash}catch(e){} }
@@ -3804,7 +3918,9 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
     }
   }
   $('aiSend').onclick=send;
-  $('aiLang').onclick=()=>{lang=lang==='ur'?'en':'ur';try{localStorage.setItem('xAiLang',lang)}catch(e){}paint()};
+  $('aiMic').onclick=startVoiceInput;
+  input.addEventListener('input',()=>{const v=input.value.trim();if(v.length>=3){const detected=detectLanguage(v);if(detected!==lang){lang=detected;try{localStorage.setItem('xAiLastLanguage',lang)}catch(e){}paint()}}});
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
   $('aiClear').onclick=()=>{gen++;history.length=0;saved=[];store();log.replaceChildren();input.value='';paint()};
   $('aiClose').onclick=()=>{$('aiScreen').hidden=true};
   /* ہوم سکرین: روزانہ اعمال کی جگہ AI کا بٹن */
@@ -3817,7 +3933,7 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
     old.replaceWith(ai);
     ai.addEventListener('click',()=>{renderDailyQuestions();$('aiScreen').hidden=false});
   }
-  if(saved.length){saved.forEach(m=>{bubble(m.q,'me');answer(m.a,m.r);history.push({role:'user',content:m.q},{role:'assistant',content:m.a.slice(0,6000)})})}
+  if(saved.length){saved.forEach(m=>{lang=detectLanguage(m.q);hasQuestionLanguage=true;bubble(m.q,'me');answer(m.a,m.r);history.push({role:'user',content:m.q},{role:'assistant',content:m.a.slice(0,6000)})})}
   paint();
   $('aiBtn')&&$('aiBtn').addEventListener('click',()=>setTimeout(bottom,50));
   const back=window.appBack; window.appBack=()=>{if(!$('aiScreen').hidden){$('aiScreen').hidden=true;return true}return back()};
