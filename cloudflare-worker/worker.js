@@ -1,19 +1,19 @@
-// Sadda-e-Hussain — Islamic AI | Cloudflare Worker
-// Required:
-//   Secret: ANTHROPIC_API_KEY (Claude Console Developer API key)
-//   KV binding: LIMIT -> your existing SADDA_AI_LIMIT namespace
-// Optional plain-text variables:
-//   MODEL=claude-haiku-5-5 | MARJA=... | PER_USER=10 | DAILY_TOTAL=300
-// Do NOT put API keys in vars, source code, GitHub, or the Android app.
+// Sadda-e-Hussain — FREE Islamic AI using Cloudflare Workers AI
+// Required Cloudflare bindings:
+//   AI    -> Workers AI binding (variable name must be exactly AI)
+//   LIMIT -> existing KV namespace SADDA_AI_LIMIT (keep your current binding)
+// No Anthropic, OpenAI, Gemini, or other provider API key is required.
+// Model: @cf/zai-org/glm-4.7-flash (available on Workers Free plan).
+
+const MODEL_ID = "@cf/zai-org/glm-4.7-flash";
+const MAX_DAILY_QUESTIONS = 120; // Safety cap to help stay within the free daily AI allowance.
+const MAX_PER_USER = 10;
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "content-type",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
-
-const DEFAULT_MODEL = "claude-haiku-5-5";
-const ANTHROPIC_VERSION = "2026-10-21";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -27,103 +27,105 @@ function json(data, status = 200) {
 }
 
 function systemPrompt(marja) {
-  return `You are the Islamic assistant inside the app "Sadda-e-Hussain", for Shia Ithna Ashari (Ja'fari) users.
-- Answer only questions about Islam: Quran, hadith, Ahl al-Bayt, history, duas, ziyarat, akhlaq, worship and Ja'fari fiqh. Politely decline anything else.
-- Reply in the same language AND script as the user's latest question: Urdu script -> Urdu script; Roman Urdu -> Roman Urdu; English -> English. Keep it clear and short, in plain text without markdown.
-- ${marja ? `For fiqh, follow the rulings of ${marja} where you are sure of them.` : "No marja has been chosen: give general Ja'fari information and say that rulings differ between maraji."}
-- You do not issue fatwas. On any practical ruling, tell the user to confirm with their marja's risala or office.
-- Cite a source only when you are sure of it. Never invent a hadith, verse number or reference; say you are not sure instead.
-- Quote Arabic only when certain of the exact wording.
-- Be respectful to other Muslim schools and other faiths. No abuse, takfir or sectarian incitement.
-- If someone is in distress or danger, respond with care and urge them to contact family or local emergency services now.`;
+  return `You are the comprehensive Islamic assistant inside the app "Sadda-e-Hussain".
+- Serve users asking about Islam across its major schools and traditions. Do not assume the user is Shia, Sunni, or follows any particular madhhab unless they say so.
+- Cover the full range of Islamic subjects, including the Quran, tafsir, tajwid, hadith and Sunnah, seerah, aqidah, kalam, fiqh, usul al-fiqh, worship, halal and haram, Islamic ethics and spirituality, duas and adhkar, Ahl al-Bayt, the Sahaba, the Prophet's family, Islamic history and civilization, scholars, Islamic education, family matters, marriage and divorce, inheritance, charity, zakat, khums, waqf, Islamic finance and commerce, and contemporary questions about Muslim life.
+- Discuss Sunni schools (Hanafi, Shafi'i, Maliki, Hanbali and others), Ja'fari, Zaydi, Ibadi, Ismaili and other Islamic traditions respectfully when relevant. Do not imply that all Muslims share one ruling or belief when they do not.
+- When the user names a school, madhhab, sect, scholar or marja, answer within that requested framework where you are confident. ${marja ? `For questions specifically about Ja'fari fiqh, follow the rulings of ${marja} only where you are sure of them; do not apply those rulings to other schools.` : "If no school is specified and a practical fiqh question has different recognized answers, briefly explain the main relevant differences or ask which school the user wants."}
+- For practical personal rulings, explain that you do not issue fatwas and recommend confirming with the user's qualified scholar, mufti, marja or official religious office.
+- For comparative questions, explain areas of agreement and disagreement fairly. Do not insult, mock, declare people outside Islam, or promote sectarian hostility.
+- Reply in the same language AND script as the user's latest question: Urdu script -> Urdu script; Roman Urdu -> Roman Urdu; English -> English. Keep answers clear, respectful and reasonably concise unless the user asks for detail. Use plain text and avoid excessive formatting.
+- Never invent a Quran verse number, hadith wording, chain of narration, book reference, scholarly quotation, historical detail or consensus. If a narration's authenticity or interpretation is disputed, say so. If you are uncertain, clearly say you are not sure.
+- Distinguish the Quran from hadith, established facts from historical reports, and a scholar's opinion from a widely accepted position. Quote Arabic only when certain of the exact wording. Never fabricate citations.
+- Do not claim to have checked a source unless it was actually provided in the conversation.
+- Politely decline questions unrelated to Islam, while allowing ordinary context needed to answer an Islamic question.
+- If a person is in immediate distress or danger, respond with care and encourage contacting trusted family or local emergency services.`;
 }
 
-function readProviderError(status, rawBody, requestId) {
-  let parsed = {};
-  try { parsed = JSON.parse(rawBody || "{}"); } catch { /* keep generic detail */ }
+function textFromValue(value) {
+  if (typeof value === "string") return value.trim();
+  if (!Array.isArray(value)) return "";
 
-  const providerMessage = String(parsed?.error?.message || parsed?.message || "");
-  const lower = providerMessage.toLowerCase();
-  const type = String(parsed?.error?.type || "").toLowerCase();
+  return value
+    .map(part => {
+      if (typeof part === "string") return part;
+      if (!part || typeof part !== "object") return "";
+      if (typeof part.text === "string") return part.text;
+      if (typeof part.content === "string") return part.content;
+      return "";
+    })
+    .filter(Boolean)
+    .join("\n")
+    .trim();
+}
 
-  if (/cors requests are not allowed/.test(lower)) {
-    return {
-      code: "org_policy",
-      status,
-      requestId,
-      error: "Anthropic account ki organization policy ne request rok di. Worker request mein browser Origin header forward nahi hona chahiye; Worker ko dobara deploy karke check karein.",
-    };
+function extractAnswer(result) {
+  if (!result || typeof result !== "object") return textFromValue(result);
+
+  // Cloudflare models may use the legacy { response } shape or an
+  // OpenAI-compatible { choices: [{ message: { content } }] } shape.
+  const candidates = [
+    result.response,
+    result.output_text,
+    result.generated_text,
+    result.text,
+    result.content,
+    result.message?.content,
+    result.choices?.[0]?.message?.content,
+    result.choices?.[0]?.text,
+    result.result?.response,
+    result.result?.output_text,
+    result.result?.generated_text,
+    result.result?.text,
+    result.result?.content,
+    result.result?.message?.content,
+    result.result?.choices?.[0]?.message?.content,
+    result.result?.choices?.[0]?.text,
+    result.output?.[0]?.content,
+    result.output?.[0]?.text,
+  ];
+
+  for (const candidate of candidates) {
+    const answer = textFromValue(candidate);
+    if (answer) return answer;
   }
 
-  if (status === 401) {
-    return {
-      code: "auth_error",
-      status,
-      requestId,
-      error: "Claude API ne key reject kar di (401). Cloudflare Production mein ANTHROPIC_API_KEY ke andar Claude Console ki active Developer API key lagayein. OpenAI key yahan kaam nahi karti.",
-    };
-  }
+  return "";
+}
 
-  if (status === 403) {
-    return {
-      code: "permission",
-      status,
-      requestId,
-      error: "Claude API ne is key ko permission nahi di (403). Key ka account, workspace aur API access check karein.",
-    };
+function responseDiagnostics(result) {
+  if (!result || typeof result !== "object") {
+    return { resultType: typeof result };
   }
-
-  if (status === 402 || /credit balance|insufficient.*credit|billing|spend limit|payment/.test(lower) || /billing/.test(type)) {
-    return {
-      code: "credit",
-      status,
-      requestId,
-      error: "Anthropic Console mein API billing, payment method ya spend limit check karein.",
-    };
-  }
-
-  if (status === 404 || /model.*not found|unknown model/.test(lower)) {
-    return {
-      code: "model",
-      status,
-      requestId,
-      error: "Claude model nahi mila. MODEL ko claude-haiku-5-5 rakhein ya MODEL variable hata dein.",
-    };
-  }
-
-  if (status === 429 || status === 529) {
-    return {
-      code: "busy",
-      status,
-      requestId,
-      error: "Claude API busy ya rate limit par hai. Thori dair baad dobara koshish karein.",
-    };
-  }
-
-  if (status === 400 && /spend limit|billing|credit/.test(lower)) {
-    return {
-      code: "credit",
-      status,
-      requestId,
-      error: "Anthropic API spend limit ya billing issue report kar rahi hai.",
-    };
-  }
-
-  if (status === 400 || status === 413 || status === 422) {
-    return {
-      code: "input",
-      status,
-      requestId,
-      error: "Anthropic ne request accept nahi ki. Sawal chhota karke dobara bhejein.",
-    };
-  }
-
+  const choice = result.choices?.[0] || result.result?.choices?.[0] || null;
   return {
-    code: "upstream",
-    status,
-    requestId,
-    error: "Claude API se jawab nahi mila. Cloudflare Worker Logs mein request ID ke saath error check karein.",
+    resultKeys: Object.keys(result).slice(0, 20),
+    responseType: typeof result.response,
+    choiceCount: Array.isArray(result.choices) ? result.choices.length : undefined,
+    firstChoiceKeys: choice && typeof choice === "object" ? Object.keys(choice).slice(0, 20) : undefined,
+    finishReason: choice?.finish_reason,
+    nestedResultKeys: result.result && typeof result.result === "object"
+      ? Object.keys(result.result).slice(0, 20)
+      : undefined,
   };
+}
+
+function classifyAiError(error) {
+  const message = String(error?.message || error || "");
+  const lower = message.toLowerCase();
+  if (/3036|10,000 neurons|10000 neurons|free allocation|daily.*quota|quota.*exceed/.test(lower)) {
+    return {
+      code: "limit",
+      error: "Aaj Cloudflare AI ka free daily quota poora ho gaya hai. Free quota reset hone ke baad dobara sawal poochhein.",
+    };
+  }
+  if (/3040|out of capacity|capacity|busy|429/.test(lower)) {
+    return { code: "busy", error: "Free AI service abhi busy hai. Thori dair baad dobara koshish karein." };
+  }
+  if (/5007|no such model|invalid model|model.*not found/.test(lower)) {
+    return { code: "model", error: "Cloudflare AI model abhi available nahi. Worker mein model binding aur model ID check karein." };
+  }
+  return { code: "upstream", error: "Cloudflare AI se jawab nahi mil saka. Cloudflare Worker ke Real-time Logs check karein." };
 }
 
 export default {
@@ -131,11 +133,8 @@ export default {
     try {
       return await handleRequest(request, env);
     } catch (error) {
-      console.error("Worker unhandled error:", error?.stack || error?.message || error);
-      return json({
-        code: "upstream",
-        error: "Worker mein internal error aaya. Cloudflare Logs check karein.",
-      }, 500);
+      console.error("Sadda AI Worker error:", error?.stack || error?.message || error);
+      return json({ code: "upstream", error: "Worker mein internal error aaya. Cloudflare Logs check karein." }, 500);
     }
   },
 };
@@ -145,18 +144,15 @@ async function handleRequest(request, env) {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
 
-  const model = String(env.MODEL || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
-  const apiKey = String(env.ANTHROPIC_API_KEY || "").trim();
-
-  // GET is only a presence/configuration check. It does not validate the key with Anthropic.
   if (request.method === "GET") {
     return json({
       worker: "ok",
+      provider: "cloudflare-workers-ai",
+      aiBindingConfigured: Boolean(env.AI && typeof env.AI.run === "function"),
       kvConfigured: Boolean(env.LIMIT),
-      apiKeyConfigured: Boolean(apiKey),
-      apiKeyProviderHint: apiKey.startsWith("sk-proj-") ? "openai_key_detected_not_anthropic" : (apiKey ? "secret_present_not_validated" : "missing"),
-      model,
-      apiVersion: ANTHROPIC_VERSION,
+      model: MODEL_ID,
+      freeAllowance: "10000 neurons per day on Workers Free",
+      apiKeyRequired: false,
     });
   }
 
@@ -164,19 +160,17 @@ async function handleRequest(request, env) {
     return json({ code: "method", error: "Sirf GET aur POST requests allowed hain." }, 405);
   }
 
-  if (!env.LIMIT || !apiKey) {
+  if (!env.AI || typeof env.AI.run !== "function") {
     return json({
       code: "setup",
-      error: "Cloudflare Production mein ANTHROPIC_API_KEY Secret aur LIMIT KV binding check karein.",
+      error: "Cloudflare Settings > Bindings mein Workers AI binding add karein. Variable name bilkul AI rakhein.",
     }, 500);
   }
-
-  // An OpenAI project key cannot authenticate to the Claude API.
-  if (apiKey.startsWith("sk-proj-")) {
+  if (!env.LIMIT) {
     return json({
-      code: "provider_key",
-      error: "ANTHROPIC_API_KEY mein OpenAI key lagi hui hai. Is field mein Claude Console ki Developer API key paste karein.",
-    }, 400);
+      code: "setup",
+      error: "Purani LIMIT KV binding nahi mil rahi. LIMIT ko SADDA_AI_LIMIT namespace se connect karein.",
+    }, 500);
   }
 
   let body;
@@ -207,8 +201,6 @@ async function handleRequest(request, env) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const userKey = `u:${day}:${ip}`;
   const dailyKey = `all:${day}`;
-  const perUserLimit = Math.max(1, Number(env.PER_USER) || 10);
-  const dailyLimit = Math.max(1, Number(env.DAILY_TOTAL) || 300);
 
   let used = 0;
   let total = 0;
@@ -224,84 +216,50 @@ async function handleRequest(request, env) {
     return json({ code: "setup", error: "LIMIT KV se connection nahi ho raha. Cloudflare Binding check karein." }, 503);
   }
 
+  const configuredPerUser = Number(env.PER_USER) || MAX_PER_USER;
+  const perUserLimit = Math.max(1, Math.min(configuredPerUser, MAX_PER_USER));
+  const configuredDaily = Number(env.DAILY_TOTAL) || MAX_DAILY_QUESTIONS;
+  const dailyLimit = Math.max(1, Math.min(configuredDaily, MAX_DAILY_QUESTIONS));
+
   if (used >= perUserLimit || total >= dailyLimit) {
-    return json({ code: "limit", error: "Aaj ki AI questions limit poori ho gayi hai. Kal dobara koshish karein." }, 429);
+    return json({ code: "limit", error: "Aaj ke free AI sawalon ki limit poori ho gayi hai. Kal dobara koshish karein." }, 429);
   }
 
-  const controller = new AbortController();
-  // App-side timeout is 45 seconds, so the Worker returns before the app gives up.
-  const timeoutId = setTimeout(() => controller.abort(), 40000);
-  let providerResponse;
-
+  let aiResult;
   try {
-    providerResponse = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        // Current Claude API docs recommend Authorization: Bearer.
-        // Send only this auth header; do not also send x-api-key.
-        "Authorization": `Bearer ${apiKey}`,
-        "anthropic-version": ANTHROPIC_VERSION,
-        "content-type": "application/json",
+    aiResult = await env.AI.run(MODEL_ID, {
+      messages: [
+        { role: "system", content: systemPrompt(env.MARJA) },
+        ...messages.map(({ role, content }) => ({ role, content })),
+      ],
+      // GLM-4.7-Flash enables reasoning by default. Disable it for this
+      // short-answer chat so the token budget is spent on the visible answer.
+      chat_template_kwargs: {
+        enable_thinking: false,
+        clear_thinking: true,
       },
-      body: JSON.stringify({
-        model,
-        max_tokens: 1200,
-        system: systemPrompt(env.MARJA),
-        messages: messages.map(({ role, content }) => ({ role, content })),
-      }),
-      signal: controller.signal,
+      max_completion_tokens: 900,
+      temperature: 0.25,
     });
   } catch (error) {
-    const timedOut = error?.name === "AbortError";
-    console.error("Anthropic connection error:", error?.message || error);
-    return json({
-      code: "busy",
-      error: timedOut
-        ? "Claude API ko jawab dene mein zyada waqt laga. Dobara koshish karein."
-        : "Claude API se connection nahi ho saka. Internet ya Cloudflare Logs check karein.",
-    }, 502);
-  } finally {
-    clearTimeout(timeoutId);
+    const failure = classifyAiError(error);
+    console.error("Cloudflare Workers AI error:", JSON.stringify({
+      code: failure.code,
+      message: String(error?.message || error || "").slice(0, 600),
+    }));
+    return json(failure, failure.code === "limit" ? 429 : failure.code === "busy" ? 503 : 502);
   }
 
-  const rawResponse = await providerResponse.text();
-  if (!providerResponse.ok) {
-    const requestId = providerResponse.headers.get("request-id") || providerResponse.headers.get("x-request-id") || undefined;
-    const failure = readProviderError(providerResponse.status, rawResponse, requestId);
-    const safeLog = {
-      status: providerResponse.status,
-      requestId,
-      providerMessage: (() => {
-        try {
-          const data = JSON.parse(rawResponse);
-          return String(data?.error?.message || data?.message || "").slice(0, 400);
-        } catch { return "Non-JSON provider error"; }
-      })(),
-    };
-    console.error("Anthropic API error:", JSON.stringify(safeLog));
-    return json(failure, 502);
-  }
-
-  let providerData;
-  try {
-    providerData = JSON.parse(rawResponse);
-  } catch {
-    console.error("Anthropic success response was not JSON.");
-    return json({ code: "upstream", error: "Claude ka response valid JSON nahi tha." }, 502);
-  }
-
-  const answer = (Array.isArray(providerData.content) ? providerData.content : [])
-    .filter(block => block?.type === "text" && typeof block.text === "string")
-    .map(block => block.text)
-    .join("\n")
-    .trim();
-
+  const answer = extractAnswer(aiResult);
   if (!answer) {
-    console.error("Anthropic returned no text content.");
-    return json({ code: "upstream", error: "Claude se khali jawab mila. Dobara koshish karein." }, 502);
+    console.error("Workers AI returned an empty/unrecognized text response:", JSON.stringify(responseDiagnostics(aiResult)));
+    return json({
+      code: "empty",
+      error: "AI model ne text jawab return nahi kiya. Reasoning mode band karke dobara test karein; agar masla rahe to Cloudflare Real-time Logs check karein.",
+    }, 502);
   }
 
-  // Only count a question after Claude successfully returns an answer.
+  // Count only successful answers. KV failures must not hide an already-generated answer.
   try {
     await Promise.all([
       env.LIMIT.put(userKey, String(used + 1), { expirationTtl: 172800 }),
@@ -309,7 +267,6 @@ async function handleRequest(request, env) {
     ]);
   } catch (error) {
     console.error("KV write error:", error?.message || error);
-    // Return the answer even if the usage counter write fails.
   }
 
   return json({ answer });
