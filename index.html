@@ -3594,8 +3594,10 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
 })();
 </script>
 <style id="ai-style">
-#aiScreen{position:fixed;inset:0;z-index:12500;display:flex;flex-direction:column;color:#f6ead0;background:radial-gradient(at 50% 0,#3a0810,#070303 60%)}
+#aiScreen{position:fixed;inset:0;z-index:12500;display:flex;flex-direction:column;color:#f6ead0;background:radial-gradient(at 50% 0,#3a0810,#070303 60%);direction:rtl;text-align:right}
 #aiScreen[hidden]{display:none}
+#aiVoiceSettings{display:block;margin:3px auto 0;padding:5px 10px;border:1px solid rgba(220,180,92,.4);border-radius:12px;background:rgba(122,15,24,.28);color:#f3cf7a;font:inherit;font-size:11px}
+#aiVoiceSettings[hidden]{display:none}
 #aiScreen button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #aiHead{flex:none;display:flex;align-items:center;gap:10px;direction:ltr;padding:12px;border-bottom:1px solid #d4a84b;border-radius:0 0 26px 26px;background:linear-gradient(160deg,#5c0d16,#1d0507);box-shadow:0 8px 24px rgba(0,0,0,.55)}
 #aiHead .t{flex:1;text-align:center;line-height:1.5}
@@ -3648,18 +3650,18 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
 #aiSend:disabled{opacity:.4}
 #aiNote{margin-top:5px;text-align:center;font-size:11px;opacity:.65}
 </style>
-<div id="aiScreen" hidden>
+<div id="aiScreen" hidden dir="rtl" lang="ur">
   <div id="aiHead">
-    <button type="button" class="aiIco" id="aiClose" aria-label="Close">✕</button>
-    <button type="button" class="aiIco" id="aiClear" aria-label="New chat">↻</button>
+    <button type="button" class="aiIco" id="aiClose" aria-label="بند کریں" title="بند کریں">✕</button>
+    <button type="button" class="aiIco" id="aiClear" aria-label="نئی گفتگو" title="نئی گفتگو">↻</button>
     <div class="t"><b id="aiTitle"></b><small id="aiSub"></small></div>
   </div>
-  <section id="aiDaily" aria-label="Daily Islamic questions">
+  <section id="aiDaily" dir="rtl" aria-label="روزانہ کے اسلامی سوالات">
     <div id="aiDailyTitle"></div>
     <div id="aiDailyChips"></div>
   </section>
-  <div id="aiLog"></div>
-  <div id="aiBar"><div id="aiRow"><textarea id="aiText" rows="1" maxlength="600" dir="auto"></textarea><button type="button" class="aiVoiceBtn" id="aiMic" aria-label="Voice question" title="Voice question">🎙</button><button type="button" id="aiSend" aria-label="Send">➤</button></div><div id="aiNote"></div></div>
+  <div id="aiLog" dir="rtl"></div>
+  <div id="aiBar" dir="rtl"><div id="aiRow"><textarea id="aiText" rows="1" maxlength="600" dir="auto"></textarea><button type="button" class="aiVoiceBtn" id="aiMic" aria-label="آواز سے سوال پوچھیں" title="آواز سے سوال پوچھیں">🎙</button><button type="button" id="aiSend" aria-label="بھیجیں">➤</button></div><div id="aiNote"></div><button type="button" id="aiVoiceSettings" hidden>آواز کی سیٹنگ کھولیں</button></div>
 </div>
 <script id="ai-chat">
 (function(){
@@ -3667,21 +3669,22 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
   const AI_URL='https://sadda-e-hussain.mhcheena786.workers.dev/';
   const $=id=>document.getElementById(id), history=[];
   const T={
-    ur:{dir:'rtl',title:'اسلامی سوال و جواب',sub:'تمام اسلامی مکاتب • AI',hello:'السلام علیکم',intro:'قرآن، حدیث، تاریخ، فقہ اور تمام اسلامی موضوعات پر سوال پوچھیں۔',ph:'اپنا سوال لکھیں…',stage:['سوال بھیجا جا رہا ہے…','جواب تیار ہو رہا ہے…','تھوڑا سا انتظار…'],note:'AI غلطی کر سکتا ہے، شرعی مسئلہ اپنے مرجع یا عالم سے تصدیق کریں۔',listening:'آپ بول سکتے ہیں…',voiceUnsupported:'اس براؤزر میں وائس ان پٹ دستیاب نہیں؛ Chrome یا Android ایپ استعمال کریں۔',voiceError:'آواز سمجھ نہیں آئی؛ مائیک کی اجازت اور انٹرنیٹ چیک کریں۔',speak:'جواب سنیں',copy:'کاپی',retry:'↻ دوبارہ کوشش کریں',copied:'کاپی ہو گیا',
+    ur:{dir:'rtl',title:'اسلامی سوال و جواب',sub:'تمام اسلامی مکاتب • AI',hello:'السلام علیکم',intro:'قرآن، حدیث، تاریخ، فقہ اور تمام اسلامی موضوعات پر سوال پوچھیں۔',ph:'اپنا سوال لکھیں…',stage:['سوال بھیجا جا رہا ہے…','جواب تیار ہو رہا ہے…','تھوڑا سا انتظار…'],note:'AI غلطی کر سکتا ہے؛ شرعی مسئلہ اپنے مرجع یا مستند عالم سے تصدیق کریں۔ آواز نہ چلے تو فون کی آواز کی زبان نصب کریں۔',listening:'آپ بول سکتے ہیں…',voiceUnsupported:'اس براؤزر میں وائس ان پٹ دستیاب نہیں؛ Chrome یا Android ایپ استعمال کریں۔',voiceError:'آواز سمجھ نہیں آئی؛ مائیک کی اجازت اور انٹرنیٹ چیک کریں۔',speak:'▶ جواب سنیں',pause:'⏸ روکیں',resume:'▶ جاری رکھیں',replay:'▶ دوبارہ سنیں',copy:'کاپی',retry:'↻ دوبارہ کوشش کریں',copied:'کاپی ہو گیا',
       dailyTitle:'آج کے اسلامی سوالات',
       refTitle:'حوالہ / ماخذ',refSource:'کتاب / ماخذ',refAuthor:'مصنف',refLocator:'آیت / حدیث / مقام',refSchool:'فقہی مکتب',refAttribution:'فتویٰ / عالم',refNarrator:'راوی',refGrading:'درجۂ روایت',refNote:'وضاحت',refVerify:'یہ AI کے فراہم کردہ حوالے ہیں؛ اصل کتاب یا سرکاری ماخذ سے تصدیق کریں۔',refMissing:'مستند حوالہ یقین سے شناخت نہیں ہو سکا۔',
-      voiceQuestion:'آواز سے سوال پوچھیں',stopVoice:'سننا بند کریں',err:{setup:'Cloudflare AI یا LIMIT binding کا سیٹ اپ مکمل نہیں۔',key:'سرور کی API key درست نہیں۔',credit:'AI اکاؤنٹ میں credit ختم ہے۔',model:'AI ماڈل دستیاب نہیں۔',busy:'سرور مصروف ہے، ذرا دیر بعد پوچھیں۔',limit:'آج کے سوالوں کی حد پوری ہو گئی۔',input:'سوال مختصر لکھیں۔',net:'سرور تک رابطہ نہیں ہو سکا۔ انٹرنیٹ چیک کریں۔',other:'ابھی جواب نہیں مل سکا۔',apk:'AI کے لیے ایپ کا نیا ورژن (APK) انسٹال کریں۔',crash:'سرور تک رسائی ہے مگر سوال کا جواب نہیں بن سکا۔'}},
-    en:{dir:'ltr',title:'Islamic Q&A',sub:'All Islamic traditions • AI',hello:'Assalamu Alaikum',intro:'Ask about the Quran, Hadith, Islamic history, Fiqh and more.',ph:'Type your question…',stage:['Sending your question…','Preparing the answer…','Almost there…'],note:'AI can make mistakes. Confirm religious rulings with a qualified scholar.',listening:'Listening… speak now',voiceUnsupported:'Voice input is not supported in this browser. Try Chrome or the Android app.',voiceError:'Could not recognize speech. Check microphone permission and internet.',speak:'Listen to answer',copy:'Copy',retry:'↻ Try again',copied:'Copied',
+      voiceQuestion:'آواز سے سوال پوچھیں',stopVoice:'سننا بند کریں',err:{setup:'کلاؤڈفلیئر AI یا LIMIT کی سیٹنگ مکمل نہیں۔',key:'AI سروس کی کلید درست نہیں۔',credit:'آج کی مفت AI حد پوری ہو گئی ہے۔',model:'AI ماڈل دستیاب نہیں۔',busy:'سرور مصروف ہے، ذرا دیر بعد پوچھیں۔',limit:'آج کے سوالوں کی حد پوری ہو گئی۔',input:'سوال مختصر لکھیں۔',net:'سرور تک رابطہ نہیں ہو سکا۔ انٹرنیٹ چیک کریں۔',other:'ابھی جواب نہیں مل سکا۔',apk:'AI کے لیے ایپ کا نیا ورژن (APK) انسٹال کریں۔',crash:'سرور تک رسائی ہے مگر سوال کا جواب نہیں بن سکا۔'}},
+    en:{dir:'ltr',title:'Islamic Q&A',sub:'All Islamic traditions • AI',hello:'Assalamu Alaikum',intro:'Ask about the Quran, Hadith, Islamic history, Fiqh and more.',ph:'Type your question…',stage:['Sending your question…','Preparing the answer…','Almost there…'],note:'AI can make mistakes. Confirm religious rulings with a qualified scholar.',listening:'Listening… speak now',voiceUnsupported:'Voice input is not supported in this browser. Try Chrome or the Android app.',voiceError:'Could not recognize speech. Check microphone permission and internet.',speak:'▶ Play answer',pause:'⏸ Pause',resume:'▶ Resume',replay:'▶ Replay',copy:'Copy',retry:'↻ Try again',copied:'Copied',
       dailyTitle:"Today's Islamic questions",
       refTitle:'References / Sources',refSource:'Book / source',refAuthor:'Author',refLocator:'Verse / hadith / location',refSchool:'School',refAttribution:'Fatwa / scholar',refNarrator:'Narrator',refGrading:'Hadith grading',refNote:'Note',refVerify:'These are AI-provided references; verify them against the original book or official source.',refMissing:'No specific source could be identified confidently.',
       voiceQuestion:'Ask by voice',stopVoice:'Stop listening',err:{setup:'Cloudflare AI or LIMIT binding is not configured.',key:'The server API key is not valid.',credit:'The AI account is out of credit.',model:'The AI model is unavailable.',busy:'Server is busy, try again shortly.',limit:'Daily question limit reached.',input:'Please write a shorter question.',net:'Could not reach the server. Check your internet.',other:'Could not get an answer right now.',apk:'Please install the new app version (APK) to use AI.',crash:'The server is reachable but could not process the question.'}}
   };
   const T_EXTRA={
-    rm:{dir:'ltr',title:'Islami Sawal Jawab',sub:'Tamam Islami mauzuaat • AI',hello:'Assalam-o-Alaikum',intro:'Quran, Hadith, tareekh, fiqh aur tamam Islami mauzuaat par sawal poochhein.',ph:'Apna sawal likhein…',stage:['Sawal bheja ja raha hai…','Jawab tayyar ho raha hai…','Bas thora intezar…'],note:'AI se ghalti ho sakti hai. Sharai masail ki tasdeeq mustanad alim se karein.',copy:'Copy',retry:'↻ Dobara koshish karein',copied:'Copy ho gaya',dailyTitle:'Aaj ke Islami sawalat',refTitle:'Hawalay / Maakhaz',refSource:'Kitab / maakhaz',refAuthor:'Musannif',refLocator:'Ayat / Hadith / maqam',refSchool:'Fiqhi maktab',refAttribution:'Fatwa / alim',refNarrator:'Rawi',refGrading:'Riwayat ka darja',refNote:'Wazahat',refVerify:'Ye AI ke diye huay hawalay hain; asal kitab ya rasmi maakhaz se tasdeeq karein.',refMissing:'Mustanad hawala yaqeen se nahi mil saka.',listening:'Aap bol sakte hain…',voiceUnsupported:'Is browser mein voice input support nahi. Chrome ya Android app use karein.',voiceError:'Awaz samajh nahi aayi. Mic permission aur internet check karein.',speak:'Jawab sunain',voiceQuestion:'Awaz se sawal poochhein',stopVoice:'Sunna band karein',err:{setup:'Cloudflare AI ya LIMIT binding ka setup mukammal nahi.',key:'Server ki API key durust nahi.',credit:'AI account ke credits khatam hain.',model:'AI model available nahi.',busy:'Server masroof hai, thori dair baad koshish karein.',limit:'Aaj ki free sawalon ki limit poori ho gayi.',input:'Sawal mukhtasar likhein.',net:'Server se rabta nahi ho saka. Internet check karein.',other:'Abhi jawab nahi mil saka.',apk:'AI use karne ke liye app update karein.',crash:'Server tak rasai hai magar jawab tayyar nahi ho saka.'}},
-    ar:{dir:'rtl',title:'أسئلة وأجوبة إسلامية',sub:'مختلف المدارس الإسلامية • ذكاء اصطناعي',hello:'السلام عليكم',intro:'اسأل عن القرآن والحديث والسيرة والفقه والتاريخ الإسلامي.',ph:'اكتب سؤالك…',stage:['جارٍ إرسال السؤال…','جارٍ إعداد الإجابة…','يرجى الانتظار قليلاً…'],note:'قد يخطئ الذكاء الاصطناعي. تحقّق من الأحكام الشرعية لدى عالم موثوق.',copy:'نسخ',retry:'↻ إعادة المحاولة',copied:'تم النسخ',dailyTitle:'أسئلة إسلامية اليوم',refTitle:'المراجع والمصادر',refSource:'الكتاب / المصدر',refAuthor:'المؤلف',refLocator:'الآية / الحديث / الموضع',refSchool:'المذهب',refAttribution:'الفتوى / العالم',refNarrator:'الراوي',refGrading:'درجة الحديث',refNote:'ملاحظة',refVerify:'هذه مراجع اقترحها الذكاء الاصطناعي؛ يرجى التحقق من المصدر الأصلي.',refMissing:'لم يمكن تحديد مرجع موثوق بثقة.',listening:'تحدث الآن…',voiceUnsupported:'الإملاء الصوتي غير متاح في هذا المتصفح.',voiceError:'لم يتم التعرف على الصوت. تحقق من إذن الميكروفون والاتصال.',speak:'استمع إلى الإجابة',voiceQuestion:'اسأل بالصوت',stopVoice:'إيقاف الاستماع',err:{setup:'إعداد ربط Cloudflare AI أو LIMIT غير مكتمل.',key:'مفتاح الخادم غير صالح.',credit:'نفدت أرصدة الذكاء الاصطناعي.',model:'النموذج غير متاح.',busy:'الخادم مشغول، حاول بعد قليل.',limit:'تم بلوغ الحد اليومي للأسئلة.',input:'يرجى اختصار السؤال.',net:'تعذر الاتصال بالخادم.',other:'تعذر الحصول على إجابة الآن.',apk:'يرجى تحديث التطبيق.',crash:'الخادم متصل لكن تعذر إعداد الإجابة.'}}
+    rm:{dir:'ltr',title:'Islami Sawal Jawab',sub:'Tamam Islami mauzuaat • AI',hello:'Assalam-o-Alaikum',intro:'Quran, Hadith, tareekh, fiqh aur tamam Islami mauzuaat par sawal poochhein.',ph:'Apna sawal likhein…',stage:['Sawal bheja ja raha hai…','Jawab tayyar ho raha hai…','Bas thora intezar…'],note:'AI se ghalti ho sakti hai. Sharai masail ki tasdeeq mustanad alim se karein.',copy:'Copy',retry:'↻ Dobara koshish karein',copied:'Copy ho gaya',dailyTitle:'Aaj ke Islami sawalat',refTitle:'Hawalay / Maakhaz',refSource:'Kitab / maakhaz',refAuthor:'Musannif',refLocator:'Ayat / Hadith / maqam',refSchool:'Fiqhi maktab',refAttribution:'Fatwa / alim',refNarrator:'Rawi',refGrading:'Riwayat ka darja',refNote:'Wazahat',refVerify:'Ye AI ke diye huay hawalay hain; asal kitab ya rasmi maakhaz se tasdeeq karein.',refMissing:'Mustanad hawala yaqeen se nahi mil saka.',listening:'Aap bol sakte hain…',voiceUnsupported:'Is browser mein voice input support nahi. Chrome ya Android app use karein.',voiceError:'Awaz samajh nahi aayi. Mic permission aur internet check karein.',speak:'▶ Jawab sunain',pause:'⏸ Rokain',resume:'▶ Jari rakhein',replay:'▶ Dobara sunain',voiceQuestion:'Awaz se sawal poochhein',stopVoice:'Sunna band karein',err:{setup:'Cloudflare AI ya LIMIT binding ka setup mukammal nahi.',key:'Server ki API key durust nahi.',credit:'AI account ke credits khatam hain.',model:'AI model available nahi.',busy:'Server masroof hai, thori dair baad koshish karein.',limit:'Aaj ki free sawalon ki limit poori ho gayi.',input:'Sawal mukhtasar likhein.',net:'Server se rabta nahi ho saka. Internet check karein.',other:'Abhi jawab nahi mil saka.',apk:'AI use karne ke liye app update karein.',crash:'Server tak rasai hai magar jawab tayyar nahi ho saka.'}},
+    ar:{dir:'rtl',title:'أسئلة وأجوبة إسلامية',sub:'مختلف المدارس الإسلامية • ذكاء اصطناعي',hello:'السلام عليكم',intro:'اسأل عن القرآن والحديث والسيرة والفقه والتاريخ الإسلامي.',ph:'اكتب سؤالك…',stage:['جارٍ إرسال السؤال…','جارٍ إعداد الإجابة…','يرجى الانتظار قليلاً…'],note:'قد يخطئ الذكاء الاصطناعي. تحقّق من الأحكام الشرعية لدى عالم موثوق.',copy:'نسخ',retry:'↻ إعادة المحاولة',copied:'تم النسخ',dailyTitle:'أسئلة إسلامية اليوم',refTitle:'المراجع والمصادر',refSource:'الكتاب / المصدر',refAuthor:'المؤلف',refLocator:'الآية / الحديث / الموضع',refSchool:'المذهب',refAttribution:'الفتوى / العالم',refNarrator:'الراوي',refGrading:'درجة الحديث',refNote:'ملاحظة',refVerify:'هذه مراجع اقترحها الذكاء الاصطناعي؛ يرجى التحقق من المصدر الأصلي.',refMissing:'لم يمكن تحديد مرجع موثوق بثقة.',listening:'تحدث الآن…',voiceUnsupported:'الإملاء الصوتي غير متاح في هذا المتصفح.',voiceError:'لم يتم التعرف على الصوت. تحقق من إذن الميكروفون والاتصال.',speak:'▶ استمع إلى الإجابة',pause:'⏸ إيقاف مؤقت',resume:'▶ متابعة',replay:'▶ إعادة التشغيل',voiceQuestion:'اسأل بالصوت',stopVoice:'إيقاف الاستماع',err:{setup:'إعداد ربط Cloudflare AI أو LIMIT غير مكتمل.',key:'مفتاح الخادم غير صالح.',credit:'نفدت أرصدة الذكاء الاصطناعي.',model:'النموذج غير متاح.',busy:'الخادم مشغول، حاول بعد قليل.',limit:'تم بلوغ الحد اليومي للأسئلة.',input:'يرجى اختصار السؤال.',net:'تعذر الاتصال بالخادم.',other:'تعذر الحصول على إجابة الآن.',apk:'يرجى تحديث التطبيق.',crash:'الخادم متصل لكن تعذر إعداد الإجابة.'}}
   };
-  // Select the complete UI text pack for the currently detected question language.
-  function pack(){ return T_EXTRA[lang] || T[lang] || T.ur; }
+  // AI screen layout and all controls stay Urdu by default.
+  // The question language is tracked separately so the AI answer and voice can follow it.
+  function pack(){ return T.ur; }
   function detectLanguage(text){
     const s=String(text||'').trim();
     if(!s) return 'ur';
@@ -3691,11 +3694,11 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
       return 'ar';
     }
     const words=(s.toLowerCase().match(/[a-z']+/g)||[]);
-    const strong=new Set(['kya','kia','hai','hain','kaise','kese','kesay','kahan','batao','btao','batayein','bataein','mujhe','mujy','mujhy','aap','ap','mein','main','kyun','kion','kab','kitna','kitni','chahiye','chahye','nahin','nahi','tareeqa','tarika','sahi','samjhao','samjhayen','samjhaein','karna','karo','karein','krna','kr','raha','rha','rhi','rhe','hoon','hun','hu','mera','meri','mere','ham','hum','apka','apni','apne','konsa','konsi','konse','kis','kisne','bary','bara','bohat','zyada','fazilat','maqsad','matlab','muqaddas','riwayat','rawayat','masla','masail','ahkaam','ahkam','wuzu','wudhu','namaz','roza','rozay','dua','duain','sawal','jawab']);
+    const strong=new Set(['kya','kia','hai','hain','kaise','kese','kesay','kahan','batao','btao','batayein','bataein','mujhe','mujy','mujhy','aap','ap','kyun','kion','kab','kitna','kitni','chahiye','chahye','nahin','nahi','tareeqa','tarika','sahi','samjhao','samjhayen','samjhaein','karna','karo','karein','krna','kr','raha','rha','rhi','rhe','hoon','hun','hu','mera','meri','mere','ham','hum','apka','apni','apne','konsa','konsi','konse','kis','kisne','bary','bara','bohat','zyada','fazilat','maqsad','matlab','muqaddas','riwayat','rawayat','masla','masail','ahkaam','ahkam','wuzu','wudhu','namaz','roza','rozay','dua','duain','sawal','jawab']);
     const weak=new Set(['ka','ki','ke','ko','se','par','aur','tha','thi','wala','wali','wale','mein']);
     const strongHits=words.filter(w=>strong.has(w)).length;
     const weakHits=words.filter(w=>weak.has(w)).length;
-    const romanCore=new Set(['kya','kia','hai','hain','kaise','kese','kesay','kahan','batao','btao','batayein','bataein','mujhe','mujy','mujhy','aap','ap','mein','kyun','kion','kab','kitna','kitni','chahiye','chahye','nahin','nahi','tareeqa','tarika','sahi','samjhao','samjhayen','samjhaein','karna','karo','karein','krna','raha','rha','rhi','rhe','hoon','hun','hu','mera','meri','mere','ham','hum','apka','apni','apne','konsa','konsi','konse','kis','kisne','bary','bara','bohat','zyada','fazilat','maqsad','matlab','muqaddas','riwayat','rawayat','masla','masail','ahkaam','ahkam','sawal','jawab']);
+    const romanCore=new Set(['kya','kia','hai','hain','kaise','kese','kesay','kahan','batao','btao','batayein','bataein','mujhe','mujy','mujhy','aap','ap','kyun','kion','kab','kitna','kitni','chahiye','chahye','nahin','nahi','tareeqa','tarika','sahi','samjhao','samjhayen','samjhaein','karna','karo','karein','krna','raha','rha','rhi','rhe','hoon','hun','hu','mera','meri','mere','ham','hum','apka','apni','apne','konsa','konsi','konse','kis','kisne','bary','bara','bohat','zyada','fazilat','maqsad','matlab','muqaddas','riwayat','rawayat','masla','masail','ahkaam','ahkam','sawal','jawab']);
     const romanCoreHits=words.filter(w=>romanCore.has(w)).length;
     const englishWords=new Set(['what','who','where','when','why','how','is','are','was','were','the','this','that','these','those','please','tell','explain','about','can','could','would','should','does','do','did','me','you','your','my','and','with','for','from','in','on','of','to']);
     const englishHits=words.filter(w=>englishWords.has(w)).length;
@@ -3703,14 +3706,10 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
     if(strongHits>=1 || (weakHits>=1 && words.length>=3) || (weakHits>=2 && words.length>=2)) return 'rm';
     return 'en';
   }
-  function initialLanguage(){
-    try{const saved=localStorage.getItem('xAiLastLanguage');if(['ur','rm','en','ar'].includes(saved))return saved}catch(e){}
-    const locale=String(navigator.language||'').toLowerCase();
-    if(locale.startsWith('ar'))return 'ar';
-    if(locale.startsWith('en'))return 'en';
-    if(locale.startsWith('ur'))return 'ur';
-    return 'ur';
-  }
+  // Default UI language is Urdu on every fresh/opened AI screen.
+  // Each new typed or spoken question is still detected automatically,
+  // and the answer follows the language and script of that question.
+  function initialLanguage(){ return 'ur'; }
   let lang=initialLanguage(), hasQuestionLanguage=false;
   let busy=false, gen=0;
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -3762,71 +3761,173 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
     const d=new Date();
     const dayNumber=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
     const start=((dayNumber%dailyQuestionBank.length)*3)%dailyQuestionBank.length;
-    return [0,1,2].map(i=>{const x=dailyQuestionBank[(start+i)%dailyQuestionBank.length];return x[lang]||x.ur});
+    return [0,1,2].map(i=>dailyQuestionBank[(start+i)%dailyQuestionBank.length].ur);
   }
   function renderDailyQuestions(){
     const title=$('aiDailyTitle'), chips=$('aiDailyChips'); if(!title||!chips)return;
     title.textContent=pack().dailyTitle; title.dir=pack().dir; chips.replaceChildren();
     dailyQuestions().forEach(q=>{const b=el('button','aiDailyChip',q);b.type='button';b.dir='auto';b.onclick=()=>{input.value=q;send()};chips.append(b)});
-    $('aiDaily').dir=pack().dir;
+    $('aiDaily').dir='rtl';
   }
   const bottom=()=>{log.scrollTop=log.scrollHeight};
-  let recognition=null, listening=false, voiceAutoSpeakNext=false;
+  let recognition=null, listening=false;
+  let activeSpeech=null, pendingSpeechText='';
   function languageTagFor(text){const detected=detectLanguage(text);return detected==='ar'?'ar-SA':detected==='en'?'en-US':'ur-PK'}
   function setListening(on){listening=!!on;const mic=$('aiMic'),t=pack();if(mic){mic.classList.toggle('listening',listening);mic.textContent=listening?'■':'🎙';mic.setAttribute('aria-label',listening?t.stopVoice:t.voiceQuestion);mic.title=listening?t.stopVoice:t.voiceQuestion}if(listening)$('aiNote').textContent=t.listening;else $('aiNote').textContent=t.note}
   function stopVoiceInput(){try{if(recognition)recognition.stop()}catch(e){}try{if(window.Android&&window.Android.stopVoiceInput)window.Android.stopVoiceInput()}catch(e){}setListening(false)}
-  function showVoiceError(){setListening(false);$('aiNote').textContent=pack().voiceError;setTimeout(()=>{$('aiNote').textContent=pack().note},4500)}
-  function useVoiceTranscript(text){const value=String(text||'').trim();setListening(false);if(!value){showVoiceError();return}input.value=value;lang=detectLanguage(value);hasQuestionLanguage=true;try{localStorage.setItem('xAiLastLanguage',lang)}catch(e){}paint();voiceAutoSpeakNext=true;send()}
+  function showVoiceError(reason){
+    setListening(false);
+    const code=String(reason||'');
+    const messages={
+      microphone_permission_denied:'مائیکروفون کی اجازت نہیں ملی۔ فون کی App Settings میں Microphone اجازت دیں۔',
+      recognizer_unavailable:'فون میں آواز پہچاننے کی سروس دستیاب نہیں۔ Google app یا Speech Services نصب/فعال کریں۔',
+      browser_unsupported:'اس ڈیوائس میں وائس ان پٹ دستیاب نہیں۔ Android ایپ یا Chrome استعمال کریں۔',
+      '1':'آواز کی درخواست میں نیٹ ورک کا وقت ختم ہو گیا۔ انٹرنیٹ چیک کریں۔',
+      '2':'آواز پہچاننے کے لیے انٹرنیٹ دستیاب نہیں۔',
+      '3':'مائیکروفون شروع نہیں ہو سکا۔ دوسری ایپ کا مائیک بند کرکے دوبارہ کوشش کریں۔',
+      '4':'آواز پہچاننے والی سروس میں خرابی آئی۔ دوبارہ کوشش کریں۔',
+      '5':'وائس سروس شروع نہیں ہو سکی۔ ایپ دوبارہ کھولیں۔',
+      '6':'آواز موصول نہیں ہوئی۔ مائیک کے قریب بولیں۔',
+      '7':'آپ کی بات سمجھ نہیں آئی۔ دوبارہ واضح بولیں۔',
+      '8':'وائس سروس پہلے سے مصروف ہے۔ چند لمحے بعد کوشش کریں۔',
+      '9':'مائیکروفون کی اجازت درکار ہے۔',
+      '10':'وائس درخواستوں کی حد پوری ہو گئی ہے۔ کچھ دیر بعد کوشش کریں۔',
+      '12':'منتخب زبان اس فون کی وائس سروس میں موجود نہیں۔',
+      '13':'منتخب زبان کی وائس سہولت دستیاب نہیں۔'
+    };
+    $('aiNote').textContent=messages[code]||pack().voiceError;
+    setTimeout(()=>{if(!listening)$('aiNote').textContent=pack().note},6500);
+  }
+  function useVoiceTranscript(text){const value=String(text||'').trim();setListening(false);if(!value){showVoiceError('empty_result');return}input.value=value;lang=detectLanguage(value);hasQuestionLanguage=true;try{localStorage.setItem('xAiLastLanguage',lang)}catch(e){}paint();send()}
   window.onNativeVoiceResult=useVoiceTranscript;
-  window.onNativeVoiceError=function(){showVoiceError()};
-  let pendingSpeechText='';
+  window.onNativeVoiceError=function(reason){showVoiceError(reason)};
+  function setSpeechButton(speech,state){
+    if(!speech||!speech.button)return;
+    const t=speech.labels||pack();
+    speech.button.dataset.speechState=state;
+    speech.button.textContent=state==='playing'?(t.pause||'⏸ Pause'):state==='paused'?(t.resume||'▶ Resume'):state==='done'?(t.replay||'▶ Replay'):(t.speak||'▶ Play');
+    speech.button.setAttribute('aria-label',speech.button.textContent);
+    speech.button.title=speech.button.textContent;
+  }
+  function finishSpeech(speech){
+    if(!speech||activeSpeech!==speech)return;
+    speech.state='done';setSpeechButton(speech,'done');activeSpeech=null;
+  }
+  function stopActiveSpeech(){
+    const old=activeSpeech;activeSpeech=null;
+    try{
+      if(old&&old.mode==='native'&&window.Android&&typeof window.Android.stopSpeech==='function')window.Android.stopSpeech();
+      else if(window.speechSynthesis)window.speechSynthesis.cancel();
+    }catch(e){}
+    if(old){old.state='idle';setSpeechButton(old,'idle')}
+  }
   function splitSpeechText(text,maxLength){
-    const value=String(text||'').trim(),out=[];let start=0;maxLength=maxLength||2200;
+    const value=String(text||'').trim(),out=[];let start=0;maxLength=maxLength||1800;
     while(start<value.length){
       let end=Math.min(start+maxLength,value.length);
-      if(end<value.length){
-        const part=value.slice(start,end);let cut=-1;
-        for(const mark of ['۔','؟','!','?','\n','.',';','،',',']) cut=Math.max(cut,part.lastIndexOf(mark));
-        if(cut>=Math.floor(maxLength*0.55)) end=start+cut+1;
-        else {const space=part.lastIndexOf(' ');if(space>Math.floor(maxLength*0.45))end=start+space;}
+      if(end<value.length){const part=value.slice(start,end);let cut=-1;
+        for(const mark of ['۔','؟','!','?','\n','.',';','،',','])cut=Math.max(cut,part.lastIndexOf(mark));
+        if(cut>=Math.floor(maxLength*0.55))end=start+cut+1;
+        else{const space=part.lastIndexOf(' ');if(space>Math.floor(maxLength*0.45))end=start+space;}
       }
       if(end<=start)end=Math.min(start+maxLength,value.length);
-      out.push(value.slice(start,end).trim());
-      start=end;while(start<value.length&&/\s/.test(value[start]))start++;
+      out.push(value.slice(start,end).trim());start=end;while(start<value.length&&/\s/.test(value[start]))start++;
     }
     return out.filter(Boolean);
   }
-  function browserSpeakText(text,tag){
+  function browserSpeakText(text,tag,speech){
     const synth=window.speechSynthesis,Utter=window.SpeechSynthesisUtterance;
-    if(!synth||!Utter){$('aiNote').textContent=pack().voiceUnsupported;return}
-    try{const chunks=splitSpeechText(text,2200);synth.cancel();chunks.forEach(part=>{const u=new Utter(part);u.lang=tag;u.rate=0.95;synth.speak(u)})}catch(e){$('aiNote').textContent=pack().voiceError}
+    if(!synth||!Utter){$('aiNote').textContent='اس زبان کی آواز دستیاب نہیں۔ فون کی Text-to-Speech Settings میں آواز نصب کریں۔';const setup=$('aiVoiceSettings');if(setup&&window.Android&&window.Android.openVoiceSettings)setup.hidden=false;finishSpeech(speech);return}
+    try{
+      synth.cancel();speech.mode='browser';
+      const chunks=splitSpeechText(text,1800);
+      if(!chunks.length){finishSpeech(speech);return}
+      const voices=typeof synth.getVoices==='function'?synth.getVoices():[];
+      const wanted=(tag||'ur-PK').split('-')[0].toLowerCase();
+      const matchingVoice=voices.find(v=>String(v.lang||'').toLowerCase().startsWith(wanted));
+      if(voices.length&&!matchingVoice){
+        $('aiNote').textContent='اس جواب کی زبان کی آواز فون میں نصب نہیں۔ آواز کی سیٹنگ کھول کر متعلقہ زبان کی آواز نصب کریں۔';
+        const setup=$('aiVoiceSettings');if(setup&&window.Android&&window.Android.openVoiceSettings)setup.hidden=false;
+        finishSpeech(speech);return;
+      }
+      chunks.forEach((part,index)=>{
+        const u=new Utter(part);u.lang=tag;u.rate=0.95;if(matchingVoice)u.voice=matchingVoice;
+        u.onstart=()=>{if(activeSpeech===speech){speech.state='playing';setSpeechButton(speech,'playing')}};
+        u.onend=()=>{if(activeSpeech===speech&&index===chunks.length-1)finishSpeech(speech)};
+        u.onerror=e=>{if(activeSpeech===speech&&e&&e.error!=='interrupted'&&e.error!=='canceled'){finishSpeech(speech);$('aiNote').textContent='فون میں اس جواب کی زبان کی آواز دستیاب نہیں۔ Text-to-Speech Settings میں متعلقہ آواز نصب کریں۔';const setup=$('aiVoiceSettings');if(setup&&window.Android&&window.Android.openVoiceSettings)setup.hidden=false}};
+        synth.speak(u);
+      });
+    }catch(e){$('aiNote').textContent='آواز چل نہیں سکی۔ فون کی Text-to-Speech Settings میں متعلقہ زبان کی آواز نصب کریں۔';const setup=$('aiVoiceSettings');if(setup&&window.Android&&window.Android.openVoiceSettings)setup.hidden=false;finishSpeech(speech)}
   }
-  window.onNativeTtsStarted=function(){pendingSpeechText=''};
-  window.onNativeTtsError=function(){const text=pendingSpeechText;pendingSpeechText='';if(text)browserSpeakText(text,languageTagFor(text))};
+  function startSpeech(text,button){
+    const value=String(text||'').trim();if(!value||!button)return;
+    stopActiveSpeech();
+    const speech={text:value,button,state:'playing',mode:'',labels:{...pack()}};
+    activeSpeech=speech;setSpeechButton(speech,'playing');
+    const tag=languageTagFor(value);
+    if(window.Android&&typeof window.Android.speakText==='function'){
+      speech.mode='native';pendingSpeechText=value;
+      try{window.Android.speakText(value,tag);return}catch(e){pendingSpeechText='';speech.mode=''}
+    }
+    browserSpeakText(value,tag,speech);
+  }
+  function pauseSpeech(){
+    const speech=activeSpeech;if(!speech||speech.state!=='playing')return;
+    try{
+      if(speech.mode==='native'&&window.Android&&typeof window.Android.pauseSpeech==='function')window.Android.pauseSpeech();
+      else if(window.speechSynthesis)window.speechSynthesis.pause();
+      speech.state='paused';setSpeechButton(speech,'paused');
+    }catch(e){$('aiNote').textContent=pack().voiceError}
+  }
+  function resumeSpeech(){
+    const speech=activeSpeech;if(!speech||speech.state!=='paused')return;
+    try{
+      if(speech.mode==='native'&&window.Android&&typeof window.Android.resumeSpeech==='function')window.Android.resumeSpeech();
+      else if(window.speechSynthesis)window.speechSynthesis.resume();
+      speech.state='playing';setSpeechButton(speech,'playing');
+    }catch(e){$('aiNote').textContent=pack().voiceError}
+  }
+  function toggleSpeech(text,button){
+    if(activeSpeech&&activeSpeech.button===button){
+      if(activeSpeech.state==='playing')pauseSpeech();
+      else if(activeSpeech.state==='paused')resumeSpeech();
+      else startSpeech(text,button);
+      return;
+    }
+    startSpeech(text,button);
+  }
+  window.onNativeTtsStarted=function(){pendingSpeechText='';if(activeSpeech&&activeSpeech.mode==='native'){activeSpeech.state='playing';setSpeechButton(activeSpeech,'playing')}};
+  window.onNativeTtsDone=function(){if(activeSpeech&&activeSpeech.mode==='native')finishSpeech(activeSpeech)};
+  window.onNativeTtsError=function(reason){
+    const text=pendingSpeechText|| (activeSpeech&&activeSpeech.text)||'';pendingSpeechText='';
+    if(activeSpeech&&text&&activeSpeech.text===text){browserSpeakText(text,languageTagFor(text),activeSpeech)}
+    else if(text)browserSpeakText(text,languageTagFor(text),null);
+    else if(reason){$('aiNote').textContent='اس جواب کی زبان کی آواز فون میں دستیاب نہیں۔ فون کی Text-to-Speech Settings میں متعلقہ آواز نصب کریں۔';const setup=$('aiVoiceSettings');if(setup&&window.Android&&window.Android.openVoiceSettings)setup.hidden=false}
+  };
+  window.onNativeTtsStopped=function(){if(activeSpeech&&activeSpeech.mode==='native'){const old=activeSpeech;activeSpeech=null;old.state='done';setSpeechButton(old,'done')}};
+  function startBrowserVoiceRecognition(){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){showVoiceError('browser_unsupported');return}
+    const speechLang=hasQuestionLanguage?(lang==='en'?'en-US':lang==='ar'?'ar-SA':'ur-PK'):'ur-PK';
+    try{
+      recognition=new SR();recognition.lang=speechLang;recognition.interimResults=false;recognition.continuous=false;recognition.maxAlternatives=1;
+      recognition.onresult=e=>{const result=e.results&&e.results[0]&&e.results[0][0];useVoiceTranscript(result&&result.transcript||'')};
+      recognition.onerror=e=>showVoiceError(e&&e.error==='not-allowed'?'microphone_permission_denied':e&&e.error==='language-not-supported'?'13':e&&e.error);
+      recognition.onnomatch=()=>showVoiceError('7');
+      recognition.onend=()=>{if(listening)setListening(false)};recognition.start();
+    }catch(e){showVoiceError('browser_unsupported')}
+  }
+  window.onNativeVoiceUnsupported=function(){startBrowserVoiceRecognition()};
   function startVoiceInput(){
     if(busy)return;
+    stopActiveSpeech();
     if(listening){stopVoiceInput();return}
     setListening(true);
-    const speechLang=hasQuestionLanguage?(lang==='en'?'en-US':lang==='ar'?'ar-SA':'ur-PK'):'';
+    const speechLang=hasQuestionLanguage?(lang==='en'?'en-US':lang==='ar'?'ar-SA':'ur-PK'):'ur-PK';
     if(window.Android&&typeof window.Android.startVoiceInput==='function'){
       try{window.Android.startVoiceInput(speechLang);return}catch(e){}
     }
-    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!SR){setListening(false);$('aiNote').textContent=pack().voiceUnsupported;setTimeout(()=>{$('aiNote').textContent=pack().note},5000);return}
-    try{
-      recognition=new SR();recognition.lang=speechLang||(navigator.language||'ur-PK');recognition.interimResults=false;recognition.continuous=false;recognition.maxAlternatives=1;
-      recognition.onresult=e=>{const result=e.results&&e.results[0]&&e.results[0][0];useVoiceTranscript(result&&result.transcript||'')};
-      recognition.onerror=()=>showVoiceError();recognition.onend=()=>{if(listening)setListening(false)};recognition.start();
-    }catch(e){showVoiceError()}
-  }
-  function speakText(text){
-    const value=String(text||'').trim();if(!value)return;
-    const tag=languageTagFor(value);
-    if(window.Android&&typeof window.Android.speakText==='function'){
-      pendingSpeechText=value;
-      try{window.Android.speakText(value,tag);return}catch(e){pendingSpeechText=''}
-    }
-    browserSpeakText(value,tag);
+    startBrowserVoiceRecognition();
   }
   function welcome(){
     const t=pack(), w=el('div','aiWelcome'); w.dir=t.dir;
@@ -3834,9 +3935,9 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
   }
   function paint(){
     const t=pack();
-    $('aiTitle').textContent=t.title; $('aiSub').textContent=t.sub; $('aiTitle').dir=t.dir; $('aiSub').dir=t.dir;
+    $('aiTitle').textContent=t.title; $('aiSub').textContent=t.sub; $('aiTitle').dir='rtl'; $('aiSub').dir='rtl';
     input.placeholder=t.ph; input.setAttribute('aria-label',t.ph); $('aiNote').textContent=t.note; $('aiNote').dir=t.dir;
-    $('aiMic').title=t.voiceQuestion; $('aiMic').setAttribute('aria-label',t.voiceQuestion);
+    $('aiMic').title=t.voiceQuestion; $('aiMic').setAttribute('aria-label',t.voiceQuestion); $('aiVoiceSettings').hidden=true;
     renderDailyQuestions();
     const w=log.querySelector('.aiWelcome'); if(w) w.replaceWith(welcome()); else if(!log.children.length) log.append(welcome());
   }
@@ -3876,15 +3977,15 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
       const missing=el('div','aiRefsEmpty',pack().refTitle+': '+pack().refMissing);missing.dir=pack().dir;a.append(missing);
     }
     const actions=el('div','aiMsgActions');
-    const listen=el('button','aiSpeak','🔊 '+(pack().speak||'Jawab sunain'));listen.type='button';listen.title=pack().speak||'Jawab sunain';listen.onclick=()=>speakText(text);
+    const listen=el('button','aiSpeak',pack().speak||'▶ Jawab sunain');listen.type='button';listen.title=pack().speak||'▶ Jawab sunain';listen.onclick=()=>toggleSpeech(text,listen);
     const c=el('button','aiCopy',pack().copy); c.type='button';
     c.onclick=()=>{const x=el('textarea');x.value=text;document.body.append(x);x.select();if(document.execCommand('copy'))c.textContent=pack().copied;x.remove()};
-    actions.append(listen,c);a.append(actions); return a;
+    actions.append(listen,c);a.append(actions);a._speakButton=listen; return a;
   }
   async function send(){
     const q=input.value.trim(); if(!q||busy) return;
     lang=detectLanguage(q);hasQuestionLanguage=true;try{localStorage.setItem('xAiLastLanguage',lang)}catch(e){}paint();
-    const shouldSpeak=voiceAutoSpeakNext;voiceAutoSpeakNext=false;
+    const shouldSpeak=true; // User-selected default: automatically read every new answer aloud.
     busy=true; $('aiSend').disabled=true; input.value='';
     const w=log.querySelector('.aiWelcome'); if(w) w.remove();
     log.querySelectorAll('.err').forEach(e=>e.remove());
@@ -3903,7 +4004,7 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
     if(my!==gen) return;
     wait.remove();
     if(data&&data.answer){
-      const a=answer(data.answer,data.references); if(shouldSpeak)speakText(data.answer); history.push({role:'user',content:q},{role:'assistant',content:data.answer.slice(0,6000)});
+      const a=answer(data.answer,data.references); if(shouldSpeak)startSpeech(data.answer,a._speakButton); history.push({role:'user',content:q},{role:'assistant',content:data.answer.slice(0,6000)});
       saved.push({q,a:data.answer,r:Array.isArray(data.references)?data.references:[]}); saved=saved.slice(-20); store();
       a.scrollIntoView({block:'start'});
     }else{
@@ -3919,10 +4020,11 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
   }
   $('aiSend').onclick=send;
   $('aiMic').onclick=startVoiceInput;
-  input.addEventListener('input',()=>{const v=input.value.trim();if(v.length>=3){const detected=detectLanguage(v);if(detected!==lang){lang=detected;try{localStorage.setItem('xAiLastLanguage',lang)}catch(e){}paint()}}});
+  $('aiVoiceSettings').onclick=()=>{try{if(window.Android&&window.Android.openVoiceSettings)window.Android.openVoiceSettings()}catch(e){}};
+  input.addEventListener('input',()=>{const v=input.value.trim();if(v.length>=3){const detected=detectLanguage(v);if(detected!==lang){lang=detected;try{localStorage.setItem('xAiLastLanguage',lang)}catch(e){}}}});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
-  $('aiClear').onclick=()=>{gen++;history.length=0;saved=[];store();log.replaceChildren();input.value='';paint()};
-  $('aiClose').onclick=()=>{$('aiScreen').hidden=true};
+  $('aiClear').onclick=()=>{stopActiveSpeech();gen++;history.length=0;saved=[];store();log.replaceChildren();input.value='';paint()};
+  $('aiClose').onclick=()=>{stopActiveSpeech();$('aiScreen').hidden=true};
   /* ہوم سکرین: روزانہ اعمال کی جگہ AI کا بٹن */
   const old=$('amalBtn');
   if(old){
@@ -3934,6 +4036,8 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
     ai.addEventListener('click',()=>{renderDailyQuestions();$('aiScreen').hidden=false});
   }
   if(saved.length){saved.forEach(m=>{lang=detectLanguage(m.q);hasQuestionLanguage=true;bubble(m.q,'me');answer(m.a,m.r);history.push({role:'user',content:m.q},{role:'assistant',content:m.a.slice(0,6000)})})}
+  // Restore the Urdu default after rendering any older multilingual chat history.
+  lang='ur'; hasQuestionLanguage=false;
   paint();
   $('aiBtn')&&$('aiBtn').addEventListener('click',()=>setTimeout(bottom,50));
   const back=window.appBack; window.appBack=()=>{if(!$('aiScreen').hidden){$('aiScreen').hidden=true;return true}return back()};
