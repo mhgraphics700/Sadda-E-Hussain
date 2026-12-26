@@ -3570,5 +3570,78 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
   setup('mjList','mjChips','xMjView'); setup('duaList','duaChips','xDuaView');
 })();
 </script>
+<script id="daily-notice">
+(function(){
+  const hub=document.getElementById('hubMain'); if(!hub||!window.Android||!window.Android.setDailyNotice) return;
+  const MONTHS=['محرم','صفر','ربیع الاول','ربیع الثانی','جمادی الاول','جمادی الثانی','رجب','شعبان','رمضان','شوال','ذوالقعدہ','ذوالحجہ'];
+  const days=()=>{
+    const out={}; let off=0; try{off=+localStorage.getItem('hijriOff2')||0}catch(e){}
+    for(let n=0;n<180;n++){
+      const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n);
+      const h=window.xHijri&&window.xHijri(new Date(d.getTime()+off*864e5)); if(!h) continue;
+      const ev=(window.AY_EVENTS||[]).filter(a=>a[0]===h.m&&a[1]===h.d).map(a=>a[3]).join('، ');
+      const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      out[key]='آج '+h.d+' '+MONTHS[h.m-1]+' ہے'+(ev?' — '+ev:'');
+    }
+    return JSON.stringify(out);
+  };
+  const card=document.createElement('div'); card.className='xcard';
+  const b=document.createElement('button'); b.type='button'; b.className='xbtn'; card.append(b); hub.querySelector('h2').after(card);
+  let on=false; try{on=localStorage.getItem('xDaily')==='1'}catch(e){}
+  const paint=()=>b.textContent=on?'🔔 روزانہ اطلاع: آن':'🔕 روزانہ اطلاع: آف';
+  b.onclick=()=>{on=!on;try{localStorage.setItem('xDaily',on?'1':'0')}catch(e){}paint();window.Android.setDailyNotice(on,days())};
+  paint(); if(on) window.Android.setDailyNotice(true,days());
+})();
+</script>
+<style id="ai-style">
+#aiScreen{position:fixed;inset:0;z-index:12500;display:flex;flex-direction:column;background:#030303;color:#f3e3c0}
+#aiScreen[hidden]{display:none}
+#aiHead{flex:none;position:relative;padding:calc(14px + env(safe-area-inset-top,0px)) 58px 14px;text-align:center;font:900 20px/1.9 ULSajid,NotoNastaliq,serif;color:#f0c96a;border-bottom:2px solid #d4a84b;border-radius:0 0 26px 26px;background:radial-gradient(at 50% -30%,#7a0f18,#2c0609 55%,#0a0303)}
+#aiClose{position:absolute;right:12px;bottom:14px;width:36px;height:36px;border:1px solid #dcb45c;border-radius:10px;background:#3a0a11;color:#f0c96a}
+#aiLog{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+#aiLog div{padding:10px 14px;border:1px solid #7a5a26;border-radius:18px;white-space:pre-wrap;line-height:2.1;max-width:92%;align-self:flex-end;background:#22070b;user-select:text}
+#aiLog div.me{align-self:flex-start;background:#5a0d16}
+#aiLog div.note{align-self:center;text-align:center;font-size:13px;opacity:.8}
+#aiBar{flex:none;display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+#aiText{flex:1;min-width:0;resize:none;border:1px solid #dcb45c;border-radius:16px;background:#14060a;color:#fff;padding:8px 12px;font:inherit}
+</style>
+<div id="aiScreen" hidden dir="rtl">
+  <div id="aiHead">اسلامی سوال و جواب<button type="button" id="aiClose" aria-label="بند کریں">✕</button></div>
+  <div id="aiLog"><div class="note">یہ AI ہے، غلطی کر سکتا ہے۔ شرعی مسئلے پر اپنے مرجع کے رسالے یا عالم سے تصدیق کریں۔</div></div>
+  <div id="aiBar"><textarea id="aiText" rows="2" maxlength="600" placeholder="اپنا اسلامی سوال لکھیں…"></textarea><button type="button" class="xbtn" id="aiSend">پوچھیں</button></div>
+</div>
+<script id="ai-chat">
+(function(){
+  /* ↓↓↓ اپنے Cloudflare Worker کا پتا یہاں لکھیں ↓↓↓ */
+  const AI_URL='https://sadda-e-hussain.mhcheena786.workers.dev/';
+  const $=id=>document.getElementById(id), hub=$('hubMain'), history=[];
+  if(!hub||!AI_URL) return;
+  /* ہوم سکرین: روزانہ اعمال کی جگہ AI کا بٹن */
+  const old=$('amalBtn'); if(!old) return;
+  const ai=old.cloneNode(true); ai.id='aiBtn'; ai.setAttribute('aria-label','اسلامی سوال');
+  const w=document.createTreeWalker(ai,NodeFilter.SHOW_TEXT); let n;
+  while((n=w.nextNode())) if(n.textContent.includes('روزانہ اعمال')) n.textContent=n.textContent.replace('روزانہ اعمال','اسلامی AI');
+  const svg=ai.querySelector('svg'); if(svg) svg.innerHTML='<path d="M4 5h16v11H9l-5 4z"/><path d="M9 10.5h.01M12 10.5h.01M15 10.5h.01"/>';
+  old.replaceWith(ai);
+  ai.addEventListener('click',()=>{$('aiScreen').hidden=false});
+  $('aiClose').onclick=()=>{$('aiScreen').hidden=true};
+  const add=(text,cls)=>{const d=document.createElement('div');d.textContent=text;d.dir='auto';if(cls)d.className=cls;$('aiLog').append(d);d.scrollIntoView({block:'nearest'});return d};
+  $('aiSend').onclick=async()=>{
+    const q=$('aiText').value.trim(); if(!q) return;
+    $('aiSend').disabled=true; $('aiText').value=''; add(q,'me'); const wait=add('جواب آ رہا ہے…','note');
+    const messages=[...history.slice(-4),{role:'user',content:q}];
+    const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),45000);
+    try{
+      const r=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages}),signal:ctl.signal});
+      const data=await r.json(); if(!data.answer) throw new Error(data.error||'');
+      wait.remove(); add(data.answer); history.push({role:'user',content:q},{role:'assistant',content:data.answer.slice(0,6000)});
+    }catch(e){
+      wait.textContent=/[\u0600-\u06FF]/.test(e.message)?e.message:'انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔'; $('aiText').value=q;
+    }
+    clearTimeout(t); $('aiSend').disabled=false;
+  };
+  const back=window.appBack; window.appBack=()=>{if(!$('aiScreen').hidden){$('aiScreen').hidden=true;return true}return back()};
+})();
+</script>
 </body>
 </html>
