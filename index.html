@@ -3607,12 +3607,22 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
 .aiWelcome .star{display:inline-flex;width:56px;height:56px;align-items:center;justify-content:center;border-radius:50%;font-size:28px;color:#2a060a;background:linear-gradient(135deg,#f7dfa0,#b8872f)}
 .aiWelcome h3{margin:10px 0 2px;color:#f3cf7a;font-size:18px;line-height:1.9}
 .aiWelcome p{margin:0;font-size:13px;line-height:1.9;opacity:.85}
-.aiChips{display:flex;flex-direction:column;gap:8px;margin-top:14px}
-.aiChips button{padding:8px 14px;border:1px solid rgba(220,180,92,.45);border-radius:999px;background:rgba(0,0,0,.35);color:#f6ead0;font-size:14px!important}
+#aiDaily{flex:none;padding:8px 12px 10px;border-bottom:1px solid rgba(220,180,92,.25);background:rgba(20,5,7,.96)}
+#aiDailyTitle{margin:0 2px 7px;color:#f3cf7a;font-size:12px;font-weight:700;text-align:start}
+#aiDailyChips{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding:1px 1px 4px;scrollbar-width:thin}
+.aiDailyChip{flex:0 0 auto;max-width:78vw;padding:8px 13px;border:1px solid rgba(220,180,92,.48);border-radius:15px;background:rgba(0,0,0,.32);color:#f6ead0;font-size:13px!important;line-height:1.55;text-align:start;white-space:normal}
+.aiDailyChip:active{background:rgba(122,15,24,.65)}
 .aiMsg{max-width:90%;padding:11px 15px;border-radius:20px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;border:1px solid rgba(220,180,92,.4);background:#1c070a;align-self:flex-start;border-bottom-left-radius:6px}
 .aiMsg.me{align-self:flex-end;background:linear-gradient(135deg,#7a0f18,#4a0910);border-radius:20px 20px 6px 20px}
 .aiMsg.err{align-self:center;text-align:center;border-color:#e07a5f;background:#2b0d0a}
 .aiCopy{display:block;margin-top:6px;padding:0 10px;font-size:12px!important;border:1px solid rgba(220,180,92,.4);border-radius:999px;background:none;color:#f3cf7a}
+
+.aiRefs{margin-top:10px;padding-top:8px;border-top:1px solid rgba(220,180,92,.28);font-size:11px;line-height:1.65;white-space:normal;color:rgba(246,234,208,.82)}
+.aiRefsTitle{font-weight:700;color:#f3cf7a;margin-bottom:4px;font-size:11px}
+.aiRefItem{padding:5px 7px;margin:4px 0;border-radius:8px;background:rgba(255,255,255,.035);border-inline-start:2px solid rgba(220,180,92,.55)}
+.aiRefSource{font-weight:700;color:#f6ead0;margin-bottom:2px}
+.aiRefMeta{opacity:.86;overflow-wrap:anywhere}
+.aiRefNotice{margin-top:5px;font-size:10px;opacity:.68}
 .aiLoad{align-self:stretch;max-width:100%}
 .aiLoad .row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
 .aiLoad b{color:#f3cf7a;direction:ltr}
@@ -3635,6 +3645,10 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
     <div class="t"><b id="aiTitle"></b><small id="aiSub"></small></div>
     <button type="button" class="aiIco" id="aiLang" aria-label="Language"></button>
   </div>
+  <section id="aiDaily" aria-label="Daily Islamic questions">
+    <div id="aiDailyTitle"></div>
+    <div id="aiDailyChips"></div>
+  </section>
   <div id="aiLog"></div>
   <div id="aiBar"><div id="aiRow"><textarea id="aiText" rows="1" maxlength="600" dir="auto"></textarea><button type="button" id="aiSend" aria-label="Send">➤</button></div><div id="aiNote"></div></div>
 </div>
@@ -3644,35 +3658,114 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
   const AI_URL='https://sadda-e-hussain.mhcheena786.workers.dev/';
   const $=id=>document.getElementById(id), history=[];
   const T={
-    ur:{dir:'rtl',btn:'EN',title:'اسلامی سوال و جواب',sub:'فقہِ جعفریہ • AI',hello:'السلام علیکم',intro:'اردو، رومن اردو یا English میں اسلامی سوال پوچھیں۔',ph:'اپنا سوال لکھیں…',stage:['سوال بھیجا جا رہا ہے…','جواب تیار ہو رہا ہے…','تھوڑا سا انتظار…'],note:'AI غلطی کر سکتا ہے، شرعی مسئلہ اپنے مرجع یا عالم سے تصدیق کریں۔',copy:'کاپی',retry:'↻ دوبارہ کوشش کریں',copied:'کاپی ہو گیا',
-      chips:['حدیثِ کساء کی فضیلت کیا ہے؟','Wuzu ka sahi tareeqa kya hai?','Who was Hazrat Abbas (a.s.)?'],
+    ur:{dir:'rtl',btn:'EN',title:'اسلامی سوال و جواب',sub:'تمام اسلامی مکاتب • AI',hello:'السلام علیکم',intro:'قرآن، حدیث، تاریخ، فقہ اور تمام اسلامی موضوعات پر سوال پوچھیں۔',ph:'اپنا سوال لکھیں…',stage:['سوال بھیجا جا رہا ہے…','جواب تیار ہو رہا ہے…','تھوڑا سا انتظار…'],note:'AI غلطی کر سکتا ہے، شرعی مسئلہ اپنے مرجع یا عالم سے تصدیق کریں۔',copy:'کاپی',retry:'↻ دوبارہ کوشش کریں',copied:'کاپی ہو گیا',
+      dailyTitle:'آج کے اسلامی سوالات',
+      refTitle:'حوالہ / ماخذ',refSource:'کتاب / ماخذ',refAuthor:'مصنف',refLocator:'آیت / حدیث / مقام',refSchool:'فقہی مکتب',refAttribution:'فتویٰ / عالم',refNarrator:'راوی',refGrading:'درجۂ روایت',refNote:'وضاحت',refVerify:'یہ AI کے فراہم کردہ حوالے ہیں؛ اصل کتاب یا سرکاری ماخذ سے تصدیق کریں۔',refMissing:'اس جواب کے لیے کوئی خاص حوالہ یقین کے ساتھ شناخت نہیں ہو سکا۔ اہم بات اصل کتاب یا مستند عالم سے تصدیق کریں۔',
       err:{setup:'سرور کا سیٹ اپ مکمل نہیں (LIMIT یا API key)۔',key:'سرور کی API key درست نہیں۔',credit:'AI اکاؤنٹ میں credit ختم ہے۔',model:'AI ماڈل دستیاب نہیں۔',busy:'سرور مصروف ہے، ذرا دیر بعد پوچھیں۔',limit:'آج کے سوالوں کی حد پوری ہو گئی۔',input:'سوال مختصر لکھیں۔',net:'سرور تک رابطہ نہیں ہو سکا۔ انٹرنیٹ چیک کریں۔',other:'ابھی جواب نہیں مل سکا۔',apk:'AI کے لیے ایپ کا نیا ورژن (APK) انسٹال کریں۔',crash:'سرور تک رسائی ہے مگر سوال کا جواب نہیں بن سکا۔'}},
-    en:{dir:'ltr',btn:'اردو',title:'Islamic Q&A',sub:'Ja‘fari fiqh • AI',hello:'Assalamu Alaikum',intro:'Ask an Islamic question in English, Urdu or Roman Urdu.',ph:'Type your question…',stage:['Sending your question…','Preparing the answer…','Almost there…'],note:'AI can make mistakes. Confirm religious rulings with your marja or a scholar.',copy:'Copy',retry:'↻ Try again',copied:'Copied',
-      chips:['What is the merit of Hadith al-Kisa?','Namaz-e-Shab ka tareeqa kya hai?','امام حسینؑ کی زیارت کی فضیلت'],
+    en:{dir:'ltr',btn:'اردو',title:'Islamic Q&A',sub:'All Islamic traditions • AI',hello:'Assalamu Alaikum',intro:'Ask about the Quran, Hadith, Islamic history, Fiqh and more.',ph:'Type your question…',stage:['Sending your question…','Preparing the answer…','Almost there…'],note:'AI can make mistakes. Confirm religious rulings with your marja or a scholar.',copy:'Copy',retry:'↻ Try again',copied:'Copied',
+      dailyTitle:"Today's Islamic questions",
+      refTitle:'References / Sources',refSource:'Book / source',refAuthor:'Author',refLocator:'Verse / hadith / location',refSchool:'School',refAttribution:'Fatwa / scholar',refNarrator:'Narrator',refGrading:'Hadith grading',refNote:'Note',refVerify:'These are AI-provided references; verify them against the original book or official source.',refMissing:'No specific source could be identified confidently for this answer. Verify important details with an original source or qualified scholar.',
       err:{setup:'Server setup is incomplete (LIMIT or API key).',key:'The server API key is not valid.',credit:'The AI account is out of credit.',model:'The AI model is unavailable.',busy:'Server is busy, try again shortly.',limit:'Daily question limit reached.',input:'Please write a shorter question.',net:'Could not reach the server. Check your internet.',other:'Could not get an answer right now.',apk:'Please install the new app version (APK) to use AI.',crash:'The server is reachable but could not process the question.'}}
   };
   let lang='ur'; try{if(localStorage.getItem('xAiLang')==='en')lang='en'}catch(e){}
   let busy=false, gen=0;
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   const log=$('aiLog'), input=$('aiText');
+  // Har local calendar day ke liye 3 naye sample sawalat. Koi API call nahi hoti.
+  const dailyQuestionBank=[
+    {ur:'حدیثِ کساء کی فضیلت کیا ہے؟',en:'What is the significance of Hadith al-Kisa?'},
+    {ur:'وضو کرنے کا درست طریقہ کیا ہے؟',en:'What is the correct way to perform wudu?'},
+    {ur:'حضرت عباسؑ کی زندگی اور قربانی کے بارے میں بتائیں۔',en:'Who was Hazrat Abbas (a.s.) and what was his role at Karbala?'},
+    {ur:'قرآنِ مجید کی پہلی وحی کہاں نازل ہوئی؟',en:'Where was the first revelation of the Quran received?'},
+    {ur:'نماز کی اہمیت اور اس کی بنیادی شرائط کیا ہیں؟',en:'Why is salah important and what are its basic conditions?'},
+    {ur:'روزے کے بنیادی احکام کیا ہیں؟',en:'What are the basic rules of fasting in Islam?'},
+    {ur:'رسول اللہ ﷺ کی سیرت سے ہمیں کیا سبق ملتا ہے؟',en:'What lessons can we learn from the life of Prophet Muhammad (peace be upon him)?'},
+    {ur:'سورۃ الفاتحہ کا آسان مفہوم سمجھائیں۔',en:'Explain the meaning of Surah al-Fatiha in simple words.'},
+    {ur:'زکوٰۃ کن لوگوں کو دی جا سکتی ہے؟',en:'Who is eligible to receive zakat?'},
+    {ur:'حج کے اہم ارکان کون سے ہیں؟',en:'What are the main pillars of Hajj?'},
+    {ur:'غزوۂ بدر کا پس منظر اور اہم نتائج کیا تھے؟',en:'What led to the Battle of Badr and what were its main outcomes?'},
+    {ur:'امام حسنؑ کے صلح کے فیصلے کا تاریخی پس منظر کیا تھا؟',en:'What was the historical context of Imam Hasan’s (a.s.) peace treaty?'},
+    {ur:'حضرت خدیجہؑ کی اسلامی تاریخ میں کیا خدمات ہیں؟',en:'What were Lady Khadija’s contributions to early Islam?'},
+    {ur:'اہلِ بیتؑ سے محبت کا اسلامی تصور کیا ہے؟',en:'What does love and respect for the Ahl al-Bayt mean in Islam?'},
+    {ur:'صحابہ کرام کے بارے میں مختلف اسلامی مکاتب کا نقطۂ نظر کیا ہے؟',en:'How do different Islamic traditions view the Companions?'},
+    {ur:'حنفی اور جعفری فقہ میں وضو کے طریقے کا بنیادی فرق کیا ہے؟',en:'What are the main differences between Hanafi and Ja‘fari wudu?'},
+    {ur:'نماز میں خشوع و خضوع کیسے پیدا کیا جا سکتا ہے؟',en:'How can a person develop humility and focus in prayer?'},
+    {ur:'غیبت اور بہتان میں کیا فرق ہے؟',en:'What is the difference between backbiting and slander?'},
+    {ur:'والدین کے حقوق قرآن و حدیث کی روشنی میں کیا ہیں؟',en:'What are parents’ rights according to the Quran and Hadith?'},
+    {ur:'اسلام میں پڑوسیوں کے کیا حقوق بیان ہوئے ہیں؟',en:'What rights do neighbors have in Islam?'},
+    {ur:'توبہ کی شرائط کیا ہیں اور سچی توبہ کیسے کی جاتی ہے؟',en:'What are the conditions of repentance in Islam?'},
+    {ur:'دعا کی قبولیت کے آداب کیا ہیں؟',en:'What are the etiquettes of making dua?'},
+    {ur:'آیت الکرسی کا پیغام اور فضیلت کیا ہے؟',en:'What is the message and significance of Ayat al-Kursi?'},
+    {ur:'سورۃ الاخلاص میں توحید کا کیا بیان ہے؟',en:'How does Surah al-Ikhlas explain the oneness of God?'},
+    {ur:'شبِ قدر کی اہمیت اور اعمال کیا ہیں؟',en:'What is the significance of Laylat al-Qadr and its recommended worship?'},
+    {ur:'عاشورا کے واقعے سے کیا اخلاقی سبق ملتے ہیں؟',en:'What moral lessons are drawn from the events of Ashura?'},
+    {ur:'اسلامی تعلیمات میں عدل و انصاف کی کیا اہمیت ہے؟',en:'Why are justice and fairness important in Islamic teachings?'},
+    {ur:'حلال رزق کمانے کے بارے میں اسلام کیا رہنمائی دیتا ہے؟',en:'What guidance does Islam give about earning a lawful livelihood?'},
+    {ur:'اسلامی مالی معاملات میں سود سے کیا مراد ہے؟',en:'What does riba mean in Islamic financial teachings?'},
+    {ur:'مختلف اسلامی مکاتب میں اذان کے الفاظ میں کیا فرق پایا جاتا ہے؟',en:'How do the words of the adhan differ among Islamic traditions?'},
+    {ur:'نمازِ مسافر کے احکام مختلف فقہی مکاتب میں کیسے بیان ہوتے ہیں؟',en:'How do different schools of Islamic law explain the traveler’s prayer?'},
+    {ur:'حضرت مریمؑ کا قرآنِ مجید میں کیا مقام ہے؟',en:'What place does Maryam (Mary) hold in the Quran?'},
+    {ur:'حضرت موسیٰؑ اور فرعون کا واقعہ کیا سبق دیتا ہے؟',en:'What lessons come from the story of Prophet Musa and Pharaoh?'},
+    {ur:'اسلام میں علم حاصل کرنے کی کیا فضیلت ہے؟',en:'What is the value of seeking knowledge in Islam?'},
+    {ur:'مسجد کے آداب اور صفائی کی اہمیت کیا ہے؟',en:'What are the etiquettes of a mosque and why is cleanliness important?'},
+    {ur:'نمازِ جنازہ کا طریقہ کیا ہے؟',en:'How is the Islamic funeral prayer performed?'},
+    {ur:'اسلام میں نکاح کے مقاصد اور حقوق کیا ہیں؟',en:'What are the purposes of marriage and spouses’ rights in Islam?'},
+    {ur:'وراثت کی تقسیم کے بنیادی اسلامی اصول کیا ہیں؟',en:'What are the basic Islamic principles of inheritance?'},
+    {ur:'شبِ جمعہ کی دعا اور عبادت کی کیا اہمیت ہے؟',en:'What is the significance of worship and dua on Thursday night?'},
+    {ur:'امام ابو حنیفہؒ اور امام جعفر صادقؑ کے علمی کردار کا تعارف دیں۔',en:'Introduce the scholarly contributions of Imam Abu Hanifa and Imam Ja‘far al-Sadiq.'}
+  ];
+  function dailyQuestions(){
+    const d=new Date();
+    const dayNumber=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+    const start=((dayNumber%dailyQuestionBank.length)*3)%dailyQuestionBank.length;
+    return [0,1,2].map(i=>{const x=dailyQuestionBank[(start+i)%dailyQuestionBank.length];return lang==='en'?x.en:x.ur});
+  }
+  function renderDailyQuestions(){
+    const title=$('aiDailyTitle'), chips=$('aiDailyChips'); if(!title||!chips)return;
+    title.textContent=T[lang].dailyTitle; title.dir=T[lang].dir; chips.replaceChildren();
+    dailyQuestions().forEach(q=>{const b=el('button','aiDailyChip',q);b.type='button';b.dir='auto';b.onclick=()=>{input.value=q;send()};chips.append(b)});
+    $('aiDaily').dir=T[lang].dir;
+  }
   const bottom=()=>{log.scrollTop=log.scrollHeight};
   function welcome(){
     const t=T[lang], w=el('div','aiWelcome'); w.dir=t.dir;
-    const chips=el('div','aiChips');
-    t.chips.forEach(q=>{const b=el('button',null,q);b.type='button';b.dir='auto';b.onclick=()=>{input.value=q;send()};chips.append(b)});
-    w.append(el('span','star','✦'),el('h3',null,t.hello),el('p',null,t.intro),chips); return w;
+    w.append(el('span','star','✦'),el('h3',null,t.hello),el('p',null,t.intro)); return w;
   }
   function paint(){
     const t=T[lang];
     $('aiTitle').textContent=t.title; $('aiSub').textContent=t.sub; $('aiLang').textContent=t.btn;
     input.placeholder=t.ph; $('aiNote').textContent=t.note; $('aiNote').dir=t.dir;
+    renderDailyQuestions();
     const w=log.querySelector('.aiWelcome'); if(w) w.replaceWith(welcome()); else if(!log.children.length) log.append(welcome());
   }
   const bubble=(text,cls)=>{const d=el('div','aiMsg'+(cls?' '+cls:''),text);d.dir='auto';log.append(d);bottom();return d};
   let saved=[]; try{saved=JSON.parse(localStorage.getItem('xAiChat'))||[]}catch(e){}
   const store=()=>{try{localStorage.setItem('xAiChat',JSON.stringify(saved))}catch(e){}};
-  function answer(text){
-    const a=bubble(text), c=el('button','aiCopy',T[lang].copy); c.type='button';
+  function answer(text,references){
+    const a=bubble(text);
+    const refs=Array.isArray(references)?references.filter(r=>r&&typeof r==='object'):[];
+    const block=el('section','aiRefs'); block.dir=T[lang].dir;
+    block.append(el('div','aiRefsTitle',T[lang].refTitle));
+    if(refs.length){
+      refs.slice(0,5).forEach(r=>{
+        const item=el('div','aiRefItem');
+        const heading=[r.kind,r.source].filter(Boolean).join(' — ');
+        if(heading)item.append(el('div','aiRefSource',heading));
+        const fields=[
+          [T[lang].refAuthor,r.author],[T[lang].refLocator,r.locator],
+          [T[lang].refSchool,r.school],[T[lang].refAttribution,r.attribution],
+          [T[lang].refNarrator,r.narrator],[T[lang].refGrading,r.grading],
+          [T[lang].refNote,r.note]
+        ];
+        fields.forEach(([label,value])=>{if(value){const line=el('div','aiRefMeta');line.textContent=label+': '+value;item.append(line)}});
+        block.append(item);
+      });
+      block.append(el('div','aiRefNotice',T[lang].refVerify));
+    }else{
+      block.append(el('div','aiRefNotice',T[lang].refMissing));
+    }
+    a.append(block);
+    const c=el('button','aiCopy',T[lang].copy); c.type='button';
     c.onclick=()=>{const x=el('textarea');x.value=text;document.body.append(x);x.select();if(document.execCommand('copy'))c.textContent=T[lang].copied;x.remove()};
     a.append(c); return a;
   }
@@ -3696,8 +3789,8 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
     if(my!==gen) return;
     wait.remove();
     if(data&&data.answer){
-      const a=answer(data.answer); history.push({role:'user',content:q},{role:'assistant',content:data.answer.slice(0,6000)});
-      saved.push({q,a:data.answer}); saved=saved.slice(-20); store();
+      const a=answer(data.answer,data.references); history.push({role:'user',content:q},{role:'assistant',content:data.answer.slice(0,6000)});
+      saved.push({q,a:data.answer,r:Array.isArray(data.references)?data.references:[]}); saved=saved.slice(-20); store();
       a.scrollIntoView({block:'start'});
     }else{
       const t=T[lang]; let msg=data?(t.err[data.code]||data.error||t.err.other):t.err.net;
@@ -3722,9 +3815,9 @@ html body :is(#mjList,#duaList).grid .ov-item{margin:0!important;width:auto!impo
     while((n=w.nextNode())) if(n.textContent.includes('روزانہ اعمال')) n.textContent=n.textContent.replace('روزانہ اعمال','اسلامی AI');
     const svg=ai.querySelector('svg'); if(svg) svg.innerHTML='<path d="M4 5h16v11H9l-5 4z"/><path d="M9 10.5h.01M12 10.5h.01M15 10.5h.01"/>';
     old.replaceWith(ai);
-    ai.addEventListener('click',()=>{$('aiScreen').hidden=false});
+    ai.addEventListener('click',()=>{renderDailyQuestions();$('aiScreen').hidden=false});
   }
-  if(saved.length){saved.forEach(m=>{bubble(m.q,'me');answer(m.a);history.push({role:'user',content:m.q},{role:'assistant',content:m.a.slice(0,6000)})})}
+  if(saved.length){saved.forEach(m=>{bubble(m.q,'me');answer(m.a,m.r);history.push({role:'user',content:m.q},{role:'assistant',content:m.a.slice(0,6000)})})}
   paint();
   $('aiBtn')&&$('aiBtn').addEventListener('click',()=>setTimeout(bottom,50));
   const back=window.appBack; window.appBack=()=>{if(!$('aiScreen').hidden){$('aiScreen').hidden=true;return true}return back()};

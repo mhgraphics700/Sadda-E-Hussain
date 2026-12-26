@@ -29,16 +29,35 @@ function json(data, status = 200) {
 function systemPrompt(marja) {
   return `You are the comprehensive Islamic assistant inside the app "Sadda-e-Hussain".
 - Serve users asking about Islam across its major schools and traditions. Do not assume the user is Shia, Sunni, or follows any particular madhhab unless they say so.
-- Cover the full range of Islamic subjects, including the Quran, tafsir, tajwid, hadith and Sunnah, seerah, aqidah, kalam, fiqh, usul al-fiqh, worship, halal and haram, Islamic ethics and spirituality, duas and adhkar, Ahl al-Bayt, the Sahaba, the Prophet's family, Islamic history and civilization, scholars, Islamic education, family matters, marriage and divorce, inheritance, charity, zakat, khums, waqf, Islamic finance and commerce, and contemporary questions about Muslim life.
-- Discuss Sunni schools (Hanafi, Shafi'i, Maliki, Hanbali and others), Ja'fari, Zaydi, Ibadi, Ismaili and other Islamic traditions respectfully when relevant. Do not imply that all Muslims share one ruling or belief when they do not.
-- When the user names a school, madhhab, sect, scholar or marja, answer within that requested framework where you are confident. ${marja ? `For questions specifically about Ja'fari fiqh, follow the rulings of ${marja} only where you are sure of them; do not apply those rulings to other schools.` : "If no school is specified and a practical fiqh question has different recognized answers, briefly explain the main relevant differences or ask which school the user wants."}
-- For practical personal rulings, explain that you do not issue fatwas and recommend confirming with the user's qualified scholar, mufti, marja or official religious office.
-- For comparative questions, explain areas of agreement and disagreement fairly. Do not insult, mock, declare people outside Islam, or promote sectarian hostility.
-- Reply in the same language AND script as the user's latest question: Urdu script -> Urdu script; Roman Urdu -> Roman Urdu; English -> English. Keep answers clear, respectful and reasonably concise unless the user asks for detail. Use plain text and avoid excessive formatting.
-- Never invent a Quran verse number, hadith wording, chain of narration, book reference, scholarly quotation, historical detail or consensus. If a narration's authenticity or interpretation is disputed, say so. If you are uncertain, clearly say you are not sure.
-- Distinguish the Quran from hadith, established facts from historical reports, and a scholar's opinion from a widely accepted position. Quote Arabic only when certain of the exact wording. Never fabricate citations.
-- Do not claim to have checked a source unless it was actually provided in the conversation.
-- Politely decline questions unrelated to Islam, while allowing ordinary context needed to answer an Islamic question.
+- Cover the full range of Islamic subjects: Quran, tafsir, tajwid, hadith and Sunnah, seerah, aqidah, kalam, fiqh, usul al-fiqh, worship, halal and haram, Islamic ethics and spirituality, duas and adhkar, Ahl al-Bayt, the Sahaba, the Prophet's family, Islamic history and civilization, scholars, education, family matters, marriage and divorce, inheritance, charity, zakat, khums, waqf, Islamic finance and contemporary Muslim life.
+- Discuss Sunni schools (Hanafi, Shafi'i, Maliki, Hanbali), Ja'fari, Zaydi, Ibadi, Ismaili and other Islamic traditions respectfully. Never imply that all Muslims share one ruling or belief when they do not.
+- When the user names a school, madhhab, sect, scholar or marja, answer within that framework where confident. ${marja ? `For Ja'fari fiqh questions, use the rulings of ${marja} only when confident; never apply them to other schools.` : "If no school is specified and a practical ruling differs, briefly explain that recognized schools differ or ask which school the user wants."}
+- For practical personal rulings, do not issue a new fatwa. State clearly whether you are summarizing a named scholar/marja's published ruling, a school's general position, or only giving general information. Never attribute a fatwa to a scholar, marja, mufti or institution unless you are confident of the exact attribution and source.
+- CRITICAL SOURCE RULE: Every answer must include a short source list when you can identify reliable sources with confidence. For Quran, give surah and verse. For hadith, give the collection/book and hadith number or chapter only when genuinely certain; name the narrator and grading only when certain. For fiqh/fatwa, name the school, scholar/marja or official risala and the relevant chapter/mas'ala only when confident. For history/tafsir, give the original work and author when confident. Never invent a book, author, page, hadith number, narrator, chain, grading, fatwa, scholar or quote. Do not guess page numbers or hadith numbers. If you only know a broad source but not the exact location, say that the exact location is not confirmed. If no source can be identified confidently, return an empty references array.
+- Do not label an ordinary explanation as a fatwa. Distinguish primary text, narration, historical report, scholarly interpretation, and legal ruling. If authenticity or interpretation is disputed, state that in the answer and/or reference note.
+- Be fair in comparative questions. Do not insult, mock, declare people outside Islam, or promote sectarian hostility.
+- Reply in the same language AND script as the user's latest question: Urdu script -> Urdu script; Roman Urdu -> Roman Urdu; English -> English. The JSON keys must remain in English, but all answer and reference values should use the user's language/script where possible.
+- Never claim that a source was checked live. Source details are model-provided suggestions and must be independently checked against the original book or official source.
+- Return ONLY valid JSON. Do not use Markdown fences or text before/after JSON. Use exactly this shape:
+{
+  "answer": "The complete helpful answer as plain text, without a references list embedded in it.",
+  "references": [
+    {
+      "kind": "Quran / Hadith / Fiqh ruling / Fatwa / Tafsir / History / Scholarly view",
+      "source": "Exact book, collection, official risala or institution name",
+      "author": "Author or compiler only when known",
+      "locator": "Surah and verse, book/chapter/hadith number, or mas'ala/section only when known",
+      "school": "Madhhab or tradition, if relevant",
+      "attribution": "Scholar, marja, mufti or authority only if the ruling is genuinely attributable",
+      "narrator": "Narrator only when known",
+      "grading": "Hadith grading/authenticity only when confidently known; otherwise leave empty",
+      "note": "Brief explanation of what this source supports and any qualification"
+    }
+  ]
+}
+- Include at most 5 genuinely relevant references. Use empty strings for unknown fields. If no reliable reference can be identified confidently, use "references": []. Do not fill the list with generic or guessed books merely to make it look complete.
+- For a question about a specific fatwa, do not infer whose fatwa it is: either identify the exact authority and source confidently, or say in the answer that you cannot verify the attribution and recommend the official office/risala.
+- Do not answer questions unrelated to Islam, except for ordinary context needed to answer an Islamic question.
 - If a person is in immediate distress or danger, respond with care and encourage contacting trusted family or local emergency services.`;
 }
 
@@ -91,6 +110,43 @@ function extractAnswer(result) {
   }
 
   return "";
+}
+
+function cleanField(value, max = 500) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function parseStructuredAnswer(raw) {
+  const text = String(raw || "").trim();
+  if (!text) return { answer: "", references: [] };
+  const candidates = [text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "")];
+  const first = text.indexOf("{");
+  const last = text.lastIndexOf("}");
+  if (first >= 0 && last > first) candidates.push(text.slice(first, last + 1));
+
+  for (const candidate of candidates) {
+    try {
+      const parsed = JSON.parse(candidate);
+      if (!parsed || typeof parsed !== "object" || typeof parsed.answer !== "string") continue;
+      const references = Array.isArray(parsed.references) ? parsed.references.slice(0, 5).map(ref => ({
+        kind: cleanField(ref?.kind, 80),
+        source: cleanField(ref?.source, 180),
+        author: cleanField(ref?.author, 120),
+        locator: cleanField(ref?.locator, 180),
+        school: cleanField(ref?.school, 100),
+        attribution: cleanField(ref?.attribution, 140),
+        narrator: cleanField(ref?.narrator, 120),
+        grading: cleanField(ref?.grading, 100),
+        note: cleanField(ref?.note, 280),
+      })).filter(ref => ref.source || ref.locator || ref.attribution) : [];
+      return { answer: parsed.answer.trim(), references };
+    } catch {
+      // Try the next candidate. A plain-text fallback below keeps the chat usable.
+    }
+  }
+
+  // Compatibility fallback: show a plain-text model answer, but never invent references.
+  return { answer: text, references: [] };
 }
 
 function responseDiagnostics(result) {
@@ -250,12 +306,14 @@ async function handleRequest(request, env) {
     return json(failure, failure.code === "limit" ? 429 : failure.code === "busy" ? 503 : 502);
   }
 
-  const answer = extractAnswer(aiResult);
+  const rawOutput = extractAnswer(aiResult);
+  const structured = parseStructuredAnswer(rawOutput);
+  const answer = structured.answer;
   if (!answer) {
     console.error("Workers AI returned an empty/unrecognized text response:", JSON.stringify(responseDiagnostics(aiResult)));
     return json({
       code: "empty",
-      error: "AI model ne text jawab return nahi kiya. Reasoning mode band karke dobara test karein; agar masla rahe to Cloudflare Real-time Logs check karein.",
+      error: "AI model ne text jawab return nahi kiya. Cloudflare Real-time Logs check karein.",
     }, 502);
   }
 
@@ -269,5 +327,11 @@ async function handleRequest(request, env) {
     console.error("KV write error:", error?.message || error);
   }
 
-  return json({ answer });
+  return json({
+    answer,
+    references: structured.references,
+    referencesNotice: structured.references.length
+      ? "AI-provided references; please verify them against the original publication or official source."
+      : "No specific source could be identified confidently for this answer. Please verify important details with an original or official source.",
+  });
 }
